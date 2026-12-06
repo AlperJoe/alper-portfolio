@@ -19,10 +19,15 @@ export const educationConfig = {
     height: 900,
     /** Each card is half the stage. */
     cardWidth: 720,
-    /** Height of each campus photo at the bottom of its card. */
-    sceneHeight: 620,
+    /**
+     * Height of each campus photo at the bottom of its card. The photos fill
+     * their half, so the two trees on the inner edges meet in the middle.
+     */
+    sceneHeight: 680,
     /** Width of each card's text column. */
-    copyWidth: 500,
+    copyWidth: 440,
+    /** School marks above the titles, in pixels. */
+    crest: 54,
     /** No text on this frame goes below this size, in pixels. */
     minText: 13,
     stackBelow: 1000,
@@ -96,16 +101,23 @@ export const educationConfig = {
     ] as ReadonlyArray<{ title: string; text: string; result: string; done?: boolean }>,
     footer: "Alper Bozkurt, Master Game Technology, Breda University of Applied Sciences",
   },
+  /** The line between the two cards: when and where each degree is. */
+  place: {
+    buas: { years: "2026 – now", city: "Breda, Netherlands" },
+    bilkent: { years: "2018 – 2025", city: "Ankara, Turkey" },
+  },
   buas: {
     title: "Master Game Technology",
-    subtitle: "What I am doing, in simple terms",
+    subtitle: "What I am doing",
+    /** The research areas, from the CV, in the same layout as the Bilkent courses. */
+    areas: ["Game AI", "Procedural generation", "Automated playtesting"],
     invite: "Explore my research",
-    result: "Intended level generated",
-    rows: [
-      { tag: "DESIGNER", tone: "designer", text: "sets the", mark: "goals" },
-      { tag: "GENERATOR", tone: "generator", text: "builds a level", anchor: "build" },
-      { tag: "PLAYTESTERS", tone: "tester", text: "play the level", anchor: "play" },
-    ],
+    /**
+     * First and second supervisor, as one small line under the research link.
+     * The line stays hidden until both names are filled in.
+     */
+    supervisorsLabel: "Supervisors",
+    supervisors: [] as string[],
   },
   bilkent: {
     title: "BSc Computer Engineering",

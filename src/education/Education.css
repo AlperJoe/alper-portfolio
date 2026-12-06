@@ -69,28 +69,26 @@
   transform: translate3d(calc(var(--card-x) * 1px), 0, 0);
 }
 
+/* Each photo fills its half, so the two trees on the inner edges meet in the middle. */
 .edu .scene {
   position: absolute;
   bottom: 0;
-  display: block;
-  height: calc(var(--scene-h) * 1px * var(--k));
-  width: auto;
-  max-width: none;
-  pointer-events: none;
-}
-
-.edu .card-left .scene {
   left: 0;
-}
-
-.edu .card-right .scene {
-  right: 0;
+  display: block;
+  width: 100%;
+  height: calc(var(--scene-h) * 1px * var(--k));
+  max-width: none;
+  object-fit: cover;
+  object-position: 50% 100%;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.3) 22%, #000 54%);
+  mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.3) 22%, #000 54%);
+  pointer-events: none;
 }
 
 .edu .card-copy {
   position: absolute;
   z-index: 2;
-  top: calc(72px * var(--k));
+  top: max(calc(64px * var(--k)), 70px);
   width: calc(var(--copy-w) * 1px * var(--k));
   color: var(--ink);
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
@@ -136,117 +134,6 @@
   line-height: 1.25;
   color: var(--ink);
   text-wrap: balance;
-}
-
-.edu .flow {
-  position: relative;
-  display: grid;
-  grid-template-columns: calc(160px * var(--k)) auto;
-  justify-content: start;
-  column-gap: calc(16px * var(--k));
-}
-
-.edu .node {
-  display: contents;
-}
-
-.edu .tag {
-  align-self: center;
-  justify-self: start;
-  padding: calc(5px * var(--k)) calc(11px * var(--k));
-  border-radius: 999px;
-  background: var(--gold);
-  color: #14110d;
-  font-family: var(--font-text), sans-serif;
-  font-weight: 700;
-  font-size: max(var(--min-text), calc(11px * var(--k)));
-  line-height: 1.2;
-  letter-spacing: 0.05em;
-  text-shadow: none;
-  white-space: nowrap;
-}
-
-.edu .tag-generator {
-  background: #8fd3c4;
-}
-
-.edu .tag-tester {
-  background: #f4a38a;
-}
-
-.edu .act {
-  align-self: center;
-  justify-self: start;
-  font-family: var(--font-text), sans-serif;
-  font-weight: 500;
-  font-size: max(var(--min-text), calc(18px * var(--k)));
-  line-height: 1.3;
-  color: var(--ink);
-  text-align: left;
-  text-wrap: pretty;
-}
-
-.edu .act strong {
-  font-weight: 800;
-}
-
-.edu .act u {
-  text-decoration: none;
-  background: linear-gradient(
-    transparent 62%,
-    rgba(239, 199, 133, 0.55) 62%,
-    rgba(239, 199, 133, 0.55) 92%,
-    transparent 92%
-  );
-}
-
-.edu .flow-arrow {
-  position: relative;
-  grid-column: 1;
-  width: 2px;
-  height: calc(20px * var(--k));
-  margin: calc(5px * var(--k)) 0 calc(5px * var(--k)) calc(40px * var(--k));
-  background: linear-gradient(rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.2));
-}
-
-.edu .flow-arrow::after {
-  content: "";
-  position: absolute;
-  left: -4px;
-  bottom: -3px;
-  border: 5px solid transparent;
-  border-top-color: rgba(255, 255, 255, 0.55);
-}
-
-.edu .flow-arrow-span {
-  grid-column: 2;
-}
-
-.edu .tick {
-  align-self: center;
-  justify-self: start;
-  display: grid;
-  place-items: center;
-  width: max(22px, calc(26px * var(--k)));
-  height: max(22px, calc(26px * var(--k)));
-  margin-left: calc(28px * var(--k));
-  border-radius: 50%;
-  background: var(--gold);
-  color: #14110d;
-  font-family: var(--font-text), sans-serif;
-  font-weight: 700;
-  font-size: max(13px, calc(13px * var(--k)));
-  line-height: 1;
-  text-shadow: none;
-}
-
-.edu .loop {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  pointer-events: none;
 }
 
 .edu .research-open {
@@ -316,34 +203,157 @@
   justify-content: flex-end;
 }
 
-.edu .mark {
-  position: absolute;
-  z-index: 3;
-  bottom: calc(24px * var(--k));
-  display: block;
+/* School marks above the titles, in one light color. */
+.edu .crest {
+  display: inline-block;
+  margin: 0 0 calc(22px * var(--k));
   line-height: 0;
-  pointer-events: auto;
 }
 
-.edu .mark-buas {
-  left: calc(26px * var(--k));
-}
-
-.edu .mark-bilkent {
-  right: calc(22px * var(--k));
-}
-
-.edu .mark img {
+.edu .crest img {
   display: block;
   width: auto;
-  height: auto;
-  max-height: calc(48px * var(--k));
-  max-width: min(220px, 42vw);
+  height: calc(var(--crest) * 1px * var(--k));
+  max-width: calc(320px * var(--k));
   filter: brightness(0) invert(93%) drop-shadow(0 2px 8px rgba(0, 0, 0, 0.85));
 }
 
-.edu .mark img.is-plain {
+.edu .crest img.is-plain {
   filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.85));
+}
+
+/* On wide screens the center path carries when and where; this line is for phones. */
+.edu .place {
+  display: none;
+  margin: 8px 0 0;
+  color: rgba(242, 238, 230, 0.66);
+  font-family: var(--font-text), sans-serif;
+  font-weight: 600;
+  font-size: 13px;
+  line-height: 1.3;
+  letter-spacing: 0.08em;
+}
+
+.edu .areas {
+  display: grid;
+  gap: calc(16px * var(--k));
+  margin: calc(4px * var(--k)) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.edu .area {
+  display: flex;
+  align-items: center;
+  gap: calc(14px * var(--k));
+  font-family: var(--font-text), sans-serif;
+  font-weight: 500;
+  font-size: max(var(--min-text), calc(19px * var(--k)));
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.edu .area::before {
+  content: "";
+  flex: none;
+  width: calc(16px * var(--k));
+  height: 2px;
+  background: #ed7624;
+}
+
+.edu .supervisors {
+  margin: calc(18px * var(--k)) 0 0;
+  color: rgba(242, 238, 230, 0.6);
+  font-family: var(--font-text), sans-serif;
+  font-weight: 400;
+  font-size: max(var(--min-text), calc(13px * var(--k)));
+  line-height: 1.4;
+}
+
+/*
+  The path between the cards: Breda on top, Ankara under it, and a line
+  that runs up from the older degree to the newer one, orange to blue
+  after the two schools.
+*/
+.edu-path {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: calc(92px * var(--k));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(14px * var(--k));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
+  opacity: var(--card-o);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.edu .path-stop {
+  display: grid;
+  justify-items: center;
+  gap: calc(6px * var(--k));
+}
+
+.edu .path-years {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(8px * var(--k));
+  color: rgba(242, 238, 230, 0.72);
+  font-family: var(--font-text), sans-serif;
+  font-weight: 700;
+  font-size: max(var(--min-text), calc(13px * var(--k)));
+  line-height: 1;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.edu .path-years::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.edu .path-buas .path-years::before {
+  background: #ed7624;
+  box-shadow: 0 0 10px 1px rgba(237, 118, 36, 0.55);
+}
+
+.edu .path-bilkent .path-years::before {
+  background: #8fa2ff;
+}
+
+.edu .path-city {
+  color: var(--ink);
+  font-family: var(--font-name), "Instrument Serif", serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: max(var(--min-text), calc(24px * var(--k)));
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.edu .path-line {
+  position: relative;
+  width: 1px;
+  height: calc(140px * var(--k));
+  background: linear-gradient(to top, rgba(143, 162, 255, 0.75), rgba(237, 118, 36, 0.85));
+}
+
+.edu .path-line::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: -4px;
+  border: 4.5px solid transparent;
+  border-bottom-color: rgba(237, 118, 36, 0.95);
+  border-top-width: 0;
 }
 
 .edu .placeholder {
@@ -356,7 +366,7 @@
 }
 
 .edu .research-open:focus-visible,
-.edu .mark:focus-visible,
+.edu .crest:focus-visible,
 .edu .course:focus-visible,
 .edu .research-close:focus-visible {
   outline: 2px solid var(--focus, #f2eee6);
@@ -364,7 +374,7 @@
 }
 
 .edu .research-open:focus:not(:focus-visible),
-.edu .mark:focus:not(:focus-visible),
+.edu .crest:focus:not(:focus-visible),
 .edu .course:focus:not(:focus-visible) {
   outline: none;
 }
@@ -589,6 +599,9 @@
   left: auto;
   width: 100%;
   height: auto;
+  object-fit: initial;
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 
 .edu[data-stack="1"] .card-copy {
@@ -597,11 +610,19 @@
   right: auto;
   left: auto;
   width: auto;
-  padding: 6px 22px 76px;
+  padding: 6px 22px 56px;
 }
 
-.edu[data-stack="1"] .flow {
-  grid-template-columns: minmax(108px, 38%) minmax(0, auto);
+.edu[data-stack="1"] .edu-path {
+  display: none;
+}
+
+.edu[data-stack="1"] .place {
+  display: block;
+}
+
+.edu[data-stack="1"] .crest img {
+  height: 40px;
 }
 
 .edu[data-stack="1"] .title {
@@ -612,18 +633,10 @@
   font-size: clamp(18px, 5vw, 22px);
 }
 
-.edu[data-stack="1"] .act,
+.edu[data-stack="1"] .area,
 .edu[data-stack="1"] .course-name,
 .edu[data-stack="1"] .research-open {
   font-size: max(13px, calc(16px * var(--k)));
-}
-
-.edu[data-stack="1"] .mark {
-  bottom: 18px;
-}
-
-.edu[data-stack="1"] .mark img {
-  max-height: 40px;
 }
 
 .edu[data-stack="1"] .research-layer {
