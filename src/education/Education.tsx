@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { Asset, PlainLogo } from "../shared/media";
 import { clamp01, seg, setInert, usePrefersReducedMotion } from "../shared/motion";
 import { useScrollLock } from "../transitions/scrollLock";
@@ -7,44 +7,6 @@ import { educationConfig } from "./config";
 import "./Education.css";
 
 type ResearchPose = "from" | "open" | "back";
-
-/** Dashed return from "play the level" to "builds a level", measured from the two lines. */
-function drawLoop(frame: HTMLElement, scale: number) {
-  const flow = frame.querySelector<HTMLElement>(".flow");
-  const svg = flow?.querySelector("svg");
-  const play = frame.querySelector<HTMLElement>('[data-anchor="play"]');
-  const build = frame.querySelector<HTMLElement>('[data-anchor="build"]');
-  if (!flow || !svg || !play || !build) return;
-  const base = flow.getBoundingClientRect();
-  const played = play.getBoundingClientRect();
-  const built = build.getBoundingClientRect();
-  svg.replaceChildren();
-  if (base.width < 2 || played.width < 2 || built.width < 2) return;
-  const gy = built.top - base.top + built.height / 2;
-  const cy = played.top - base.top + played.height / 2;
-  const reach = 52 * scale;
-  const gap = 12 * scale;
-  const xr = Math.max(played.right, built.right) - base.left + reach;
-  const x0 = played.right - base.left + gap;
-  const x1 = built.right - base.left + gap;
-  const curve = document.createElementNS("http://www.w3.org/2000/svg", "path");
-  curve.setAttribute("d", `M${x0} ${cy} C ${xr} ${cy}, ${xr} ${gy}, ${x1} ${gy}`);
-  curve.setAttribute("fill", "none");
-  curve.setAttribute("stroke", "#f4a38a");
-  curve.setAttribute("stroke-width", "2");
-  curve.setAttribute("stroke-dasharray", "5 5");
-  const head = document.createElementNS("http://www.w3.org/2000/svg", "path");
-  head.setAttribute("d", `M${x1 + 9} ${gy - 6} L ${x1} ${gy} L ${x1 + 9} ${gy + 6}`);
-  head.setAttribute("fill", "none");
-  head.setAttribute("stroke", "#f4a38a");
-  head.setAttribute("stroke-width", "2");
-  head.setAttribute("stroke-linecap", "round");
-  head.setAttribute("stroke-linejoin", "round");
-  const width = Math.max(base.width, xr + 16);
-  svg.setAttribute("viewBox", `0 0 ${width} ${Math.max(1, base.height)}`);
-  svg.style.width = `${width}px`;
-  svg.append(curve, head);
-}
 
 /**
  * Cards slide in from the outside while the page comes up from below, and
@@ -63,47 +25,43 @@ function paintEntrance(frame: HTMLElement, scale: number, stack: boolean, reduce
   setInert(frame, ".card", cards < 0.45);
 }
 
-function Flow() {
-  const { rows, result } = educationConfig.buas;
-  const items: ReactNode[] = [];
-  rows.forEach((row, index) => {
-    if (index > 0) {
-      items.push(<div className="flow-arrow" key={`arrow-${row.tag}`} />);
-      items.push(<div className="flow-arrow-span" key={`span-${row.tag}`} />);
-    }
-    const anchor = "anchor" in row ? row.anchor : undefined;
-    items.push(
-      <div className="node" key={row.tag}>
-        <span className={`tag tag-${row.tone}`}>{row.tag}</span>
-        <span className="act" data-anchor={anchor}>
-          {"mark" in row ? (
-            <>
-              {row.text} <u>{row.mark}</u>
-            </>
-          ) : (
-            row.text
-          )}
-        </span>
-      </div>,
-    );
-  });
-  items.push(<div className="flow-arrow" key="arrow-result" />);
-  items.push(<div className="flow-arrow-span" key="span-result" />);
-  items.push(
-    <div className="node" key="result">
-      <span className="tick" aria-hidden="true">
-        ✓
-      </span>
-      <span className="act">
-        <strong>{result}</strong>
-      </span>
-    </div>,
-  );
+function Areas() {
   return (
-    <div className="flow">
-      {items}
-      <svg className="loop" aria-hidden="true" />
-    </div>
+    <ul className="areas">
+      {educationConfig.buas.areas.map((area) => (
+        <li key={area} className="area">
+          {area}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Small line under a title on phones: when and where. The center path carries it on wide screens. */
+function Place({ which }: { which: "buas" | "bilkent" }) {
+  const place = educationConfig.place[which];
+  return (
+    <p className="place">
+      {place.years} · {place.city}
+    </p>
+  );
+}
+
+/** Between the two cards: Ankara, then Breda, with the line running up from the older degree to the newer one. */
+function Path() {
+  const { buas, bilkent } = educationConfig.place;
+  return (
+    <ol className="edu-path" aria-label="Where and when">
+      <li className="path-stop path-buas">
+        <span className="path-years">{buas.years}</span>
+        <span className="path-city">{buas.city}</span>
+      </li>
+      <li className="path-line" aria-hidden="true" />
+      <li className="path-stop path-bilkent">
+        <span className="path-years">{bilkent.years}</span>
+        <span className="path-city">{bilkent.city}</span>
+      </li>
+    </ol>
   );
 }
 
@@ -177,7 +135,6 @@ export function Education() {
         : Math.min(width / stage.width, height / stage.height);
       frame.style.setProperty("--k", scale.toFixed(4));
       paintEntrance(frame, scale, stack, reducedRef.current);
-      drawLoop(frame, scale);
     };
 
     layout();
@@ -276,6 +233,7 @@ export function Education() {
     "--card-w": String(stage.cardWidth),
     "--scene-h": String(stage.sceneHeight),
     "--copy-w": String(stage.copyWidth),
+    "--crest": String(stage.crest),
     "--research-time": `${panel.duration}s`,
     "--research-dim": String(panel.dim),
     "--research-blur": `${panel.blur}px`,
@@ -309,29 +267,47 @@ export function Education() {
         <section className="card card-left" aria-label="Breda University of Applied Sciences">
           <Asset src={educationConfig.assets.buasCampus} alt="Breda University campus" className="scene" />
           <div className="card-copy">
+            <a
+              className="crest"
+              href={educationConfig.links.buas}
+              target="_blank"
+              rel="noreferrer noopener"
+              aria-label="Breda University of Applied Sciences website"
+            >
+              <PlainLogo src={educationConfig.assets.buasLogo} />
+            </a>
             <p className="title">{buas.title}</p>
+            <Place which="buas" />
             <div className="rule" />
             <p className="subtitle">{buas.subtitle}</p>
-            <Flow />
+            <Areas />
             <button type="button" className="research-open" onClick={(event) => openResearch(event.currentTarget)}>
               {buas.invite} <span aria-hidden="true">→</span>
             </button>
+            {buas.supervisors.length >= 2 ? (
+              <p className="supervisors">
+                {buas.supervisorsLabel}: {buas.supervisors.join(", ")}
+              </p>
+            ) : null}
           </div>
-          <a
-            className="mark mark-buas"
-            href={educationConfig.links.buas}
-            target="_blank"
-            rel="noreferrer noopener"
-            aria-label="Breda University of Applied Sciences website"
-          >
-            <PlainLogo src={educationConfig.assets.buasLogo} />
-          </a>
         </section>
+
+        <Path />
 
         <section className="card card-right" aria-label="Bilkent University">
           <Asset src={educationConfig.assets.bilkentCampus} alt="Bilkent University campus" className="scene" />
           <div className="card-copy">
+            <a
+              className="crest"
+              href={educationConfig.links.bilkent}
+              target="_blank"
+              rel="noreferrer noopener"
+              aria-label="Bilkent University website"
+            >
+              <PlainLogo src={educationConfig.assets.bilkentLogo} />
+            </a>
             <p className="title">{educationConfig.bilkent.title}</p>
+            <Place which="bilkent" />
             <div className="rule" />
             <p className="subtitle">{educationConfig.bilkentWhy.line}</p>
             <Courses />
@@ -341,15 +317,6 @@ export function Education() {
               </button>
             </div>
           </div>
-          <a
-            className="mark mark-bilkent"
-            href={educationConfig.links.bilkent}
-            target="_blank"
-            rel="noreferrer noopener"
-            aria-label="Bilkent University website"
-          >
-            <PlainLogo src={educationConfig.assets.bilkentLogo} />
-          </a>
         </section>
       </div>
 
