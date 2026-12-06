@@ -1,109 +1,15 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { frame1Config } from "./config";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { frame1Config, type WorkVariant } from "./config";
 import { openingProgress } from "../transitions/pages";
-import { useScrollLock } from "../transitions/scrollLock";
-import { attachWhyNote } from "../whyNote/whyNote";
+import { clamp01, lerp, seg, setInert, usePrefersReducedMotion } from "../shared/motion";
 import "./Frame1.css";
 
-type ResearchPose = "from" | "open" | "back";
+const WORK = frame1Config.currentWork;
 
-const CREAM = [242, 238, 230] as const;
-
-function usePrefersReducedMotion() {
-  const [reduced, setReduced] = useState(
-    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-  );
-
-  useEffect(() => {
-    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setReduced(query.matches);
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
-  }, []);
-
-  return reduced;
-}
-
-function fileName(src: string) {
-  return src.split("/").pop() ?? src;
-}
-
-function clamp01(value: number) {
-  return Math.min(1, Math.max(0, value));
-}
-
-/** easeInOutCubic, the easing on every opening segment. */
-function ease(t: number) {
-  return t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
-}
-
-function seg(p: number, start: number, end: number) {
-  return ease(clamp01((p - start) / (end - start)));
-}
-
-function lerp(from: number, to: number, t: number) {
-  return from + (to - from) * t;
-}
-
-function Asset({ src, alt, className }: { src: string; alt: string; className?: string }) {
-  const [missing, setMissing] = useState(false);
-  if (missing) {
-    return (
-      <div className={`placeholder ${className ?? ""}`} role="img" aria-label={fileName(src)}>
-        {fileName(src)}
-      </div>
-    );
-  }
-  return (
-    <img
-      src={src}
-      alt={alt}
-      className={className}
-      draggable={false}
-      onError={() => setMissing(true)}
-    />
-  );
-}
-
-/** School marks as one light color. Light parts of the artwork drop out, so the drawing stays. */
-function PlainLogo({ src }: { src: string }) {
-  const [url, setUrl] = useState<string | null>(null);
-  useEffect(() => {
-    let cancel = false;
-    const image = new Image();
-    image.onload = () => {
-      if (cancel) return;
-      const scale = Math.min(1, 720 / Math.max(1, image.naturalWidth));
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
-      canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
-      const context = canvas.getContext("2d", { willReadFrequently: true });
-      if (!context) return;
-      context.drawImage(image, 0, 0, canvas.width, canvas.height);
-      const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
-      const data = pixels.data;
-      for (let index = 0; index < data.length; index += 4) {
-        const alpha = data[index + 3];
-        if (alpha < 12) {
-          data[index + 3] = 0;
-          continue;
-        }
-        const lum = data[index] * 0.2126 + data[index + 1] * 0.7152 + data[index + 2] * 0.0722;
-        data[index] = CREAM[0];
-        data[index + 1] = CREAM[1];
-        data[index + 2] = CREAM[2];
-        if (lum > 188) data[index + 3] = 0;
-        else if (lum > 150) data[index + 3] = Math.round(alpha * ((188 - lum) / 38));
-      }
-      context.putImageData(pixels, 0, 0);
-      setUrl(canvas.toDataURL("image/png"));
-    };
-    image.src = src;
-    return () => {
-      cancel = true;
-    };
-  }, [src]);
-  return <img src={url ?? src} alt="" className={url ? "is-plain" : undefined} draggable={false} />;
+/** The look of the Current Work stop: the config, unless the address asks for the other one. */
+function readVariant(): WorkVariant {
+  const asked = new URLSearchParams(window.location.search).get("work");
+  return asked === "window" || asked === "background" ? asked : WORK.variant;
 }
 
 function GitHubIcon() {
@@ -126,44 +32,6 @@ function LinkedInIcon() {
       />
     </svg>
   );
-}
-
-/** Dashed return from "play the level" to "builds a level", measured from the two lines. */
-function drawLoop(frame: HTMLElement, scale: number) {
-  const flow = frame.querySelector<HTMLElement>(".flow");
-  const svg = flow?.querySelector("svg");
-  const play = frame.querySelector<HTMLElement>('[data-anchor="play"]');
-  const build = frame.querySelector<HTMLElement>('[data-anchor="build"]');
-  if (!flow || !svg || !play || !build) return;
-  const base = flow.getBoundingClientRect();
-  const played = play.getBoundingClientRect();
-  const built = build.getBoundingClientRect();
-  svg.replaceChildren();
-  if (base.width < 2 || played.width < 2 || built.width < 2) return;
-  const gy = built.top - base.top + built.height / 2;
-  const cy = played.top - base.top + played.height / 2;
-  const reach = 52 * scale;
-  const gap = 12 * scale;
-  const xr = Math.max(played.right, built.right) - base.left + reach;
-  const x0 = played.right - base.left + gap;
-  const x1 = built.right - base.left + gap;
-  const curve = document.createElementNS("http://www.w3.org/2000/svg", "path");
-  curve.setAttribute("d", `M${x0} ${cy} C ${xr} ${cy}, ${xr} ${gy}, ${x1} ${gy}`);
-  curve.setAttribute("fill", "none");
-  curve.setAttribute("stroke", "#f4a38a");
-  curve.setAttribute("stroke-width", "2");
-  curve.setAttribute("stroke-dasharray", "5 5");
-  const head = document.createElementNS("http://www.w3.org/2000/svg", "path");
-  head.setAttribute("d", `M${x1 + 9} ${gy - 6} L ${x1} ${gy} L ${x1 + 9} ${gy + 6}`);
-  head.setAttribute("fill", "none");
-  head.setAttribute("stroke", "#f4a38a");
-  head.setAttribute("stroke-width", "2");
-  head.setAttribute("stroke-linecap", "round");
-  head.setAttribute("stroke-linejoin", "round");
-  const width = Math.max(base.width, xr + 16);
-  svg.setAttribute("viewBox", `0 0 ${width} ${Math.max(1, base.height)}`);
-  svg.style.width = `${width}px`;
-  svg.append(curve, head);
 }
 
 function placeIcons(frame: HTMLElement, scale: number) {
@@ -216,19 +84,17 @@ function placeAlper(frame: HTMLElement, p: number) {
   float.style.transform = `translate(${x}px, ${y}px) scale(${sc})`;
 }
 
-function setInert(frame: HTMLElement, selector: string, inert: boolean) {
-  frame.querySelectorAll<HTMLElement>(selector).forEach((node) => {
-    if (node.inert !== inert) node.inert = inert;
-  });
-}
-
-/** Writes one frame of the opening. p = 0 is the cover and p = 1 is the full frame. */
+/**
+ * Writes one frame of the opening. p = 0 is the cover and p = 1 is the
+ * Current Work stop: the portrait has moved up, the name, role and quote
+ * are in place, and Vanguard sits under them.
+ */
 function paint(frame: HTMLElement, p: number, scale: number, stack: boolean, reduced: boolean) {
   const stage = frame1Config.stage;
   const progress = reduced ? (p >= 0.5 ? 1 : 0) : clamp01(p);
   const portraitT = seg(progress, 0, 0.6);
   const portraitFrom = stack ? Math.min(300, frame.clientWidth * 0.72) : stage.portraitFrom * scale;
-  const portraitTo = stack ? portraitFrom * (stage.portraitTo / stage.portraitFrom) : stage.portraitTo * scale;
+  const portraitTo = stack ? portraitFrom * stage.stackPortraitRatio : stage.portraitTo * scale;
   const topFrom = stack ? 0 : stage.portraitTopFrom * scale;
   const topTo = stack ? 0 : stage.portraitTopTo * scale;
   frame.style.setProperty("--portrait-size", `${lerp(portraitFrom, portraitTo, portraitT).toFixed(2)}px`);
@@ -254,28 +120,56 @@ function paint(frame: HTMLElement, p: number, scale: number, stack: boolean, red
   frame.style.setProperty("--vision-o", quote.toFixed(4));
   frame.style.setProperty("--vision-y", (16 * (1 - quote)).toFixed(2));
 
-  const status = seg(progress, 0.7, 0.88);
-  frame.style.setProperty("--now-o", status.toFixed(4));
-  frame.style.setProperty("--now-y", (12 * (1 - status)).toFixed(2));
+  // The background look: the tool comes up behind the name once the name is in place.
+  const back = stack ? 0 : seg(progress, 0.46, 0.88);
+  frame.style.setProperty("--back-o", back.toFixed(4));
 
-  const cards = stack ? 1 : seg(progress, 0.12, 0.58);
-  frame.style.setProperty("--card-o", cards.toFixed(4));
-  frame.style.setProperty("--card-x", stack ? "0" : ((1 - cards) * stage.cardSlide * scale).toFixed(2));
+  // Now Building: the copy rises a little, then the window opens from its top edge.
+  const work = stack ? 1 : seg(progress, 0.6, 0.86);
+  frame.style.setProperty("--work-o", work.toFixed(4));
+  frame.style.setProperty("--work-y", (14 * (1 - work)).toFixed(2));
+  const shot = stack ? 1 : seg(progress, 0.62, 0.94);
+  frame.style.setProperty("--shot-o", shot.toFixed(4));
+  frame.style.setProperty("--shot-y", (26 * scale * (1 - shot)).toFixed(2));
+  frame.style.setProperty("--shot-clip", `${((1 - shot) * 100).toFixed(2)}%`);
+  WORK.cast.forEach((_, index) => {
+    const face = stack ? 1 : seg(progress, 0.68 + index * 0.04, 0.84 + index * 0.03);
+    frame.style.setProperty(`--face-${index}`, face.toFixed(4));
+  });
 
   placeAlper(frame, progress);
   placeIcons(frame, stack ? Math.min(1, frame.clientWidth / 390) : scale);
-  setInert(frame, ".card", !stack && cards < 0.45);
   setInert(frame, ".icon-link", surname < 0.45);
+  setInert(frame, ".work", work < 0.45);
 }
 
 function contentOverflow(frame: HTMLElement) {
   const top = frame.getBoundingClientRect().top;
   let bottom = 0;
-  frame.querySelectorAll<HTMLElement>(".identity, .card-copy, .cover").forEach((node) => {
+  frame.querySelectorAll<HTMLElement>(".identity, .work, .cover").forEach((node) => {
     const box = node.getBoundingClientRect();
     if (box.height > 1) bottom = Math.max(bottom, box.bottom - top);
   });
   return bottom - frame.clientHeight;
+}
+
+/**
+ * On phones the opening plays in a sticky screen with the name centered in
+ * it. Now Building follows in the flow. This pulls it up into the empty
+ * space under the quote, so no blank screen sits between them.
+ */
+function stackPull(frame: HTMLElement) {
+  const hero = frame.querySelector<HTMLElement>(".hero");
+  const stackBox = frame.querySelector<HTMLElement>(".copy-stack");
+  if (!hero || !stackBox) return 0;
+  const stage = frame1Config.stage;
+  const portrait = Math.min(300, frame.clientWidth * 0.72) * stage.stackPortraitRatio;
+  const style = getComputedStyle(hero);
+  const padTop = Number.parseFloat(style.paddingTop) || 0;
+  const padBottom = Number.parseFloat(style.paddingBottom) || 0;
+  const content = portrait + 12 + stackBox.offsetHeight;
+  const below = (hero.clientHeight - padTop - padBottom - content) / 2 + padBottom;
+  return Math.max(0, Math.round(below - stage.stackGap));
 }
 
 function syncStackPage(frame: HTMLElement, stack: boolean) {
@@ -284,6 +178,7 @@ function syncStackPage(frame: HTMLElement, stack: boolean) {
   const fade = frame.parentElement;
   if (!page || !stick || !fade) return;
   if (!stack) {
+    frame.style.removeProperty("--stack-pull");
     if (page.dataset.stackGrow === "1") {
       page.style.height = "";
       stick.style.position = "";
@@ -294,104 +189,93 @@ function syncStackPage(frame: HTMLElement, stack: boolean) {
     }
     return;
   }
+  frame.style.setProperty("--stack-pull", `${stackPull(frame)}px`);
   stick.style.position = "relative";
   stick.style.height = "auto";
   stick.style.overflow = "visible";
   fade.style.height = "auto";
-  const next = `${Math.ceil(frame.offsetHeight + window.innerHeight)}px`;
+  // A quote zone after this page starts one screen early, so the page keeps that screen free for it.
+  const zoneNext = page.nextElementSibling?.classList.contains("page-zone") ?? false;
+  const next = `${Math.ceil(frame.offsetHeight + (zoneNext ? window.innerHeight : 0))}px`;
   if (page.style.height !== next) page.style.height = next;
   page.dataset.stackGrow = "1";
 }
 
-function Flow() {
-  const { rows, result } = frame1Config.buas;
-  const items: React.ReactNode[] = [];
-  rows.forEach((row, index) => {
-    if (index > 0) {
-      items.push(<div className="flow-arrow" key={`arrow-${row.tag}`} />);
-      items.push(<div className="flow-arrow-span" key={`span-${row.tag}`} />);
-    }
-    const anchor = "anchor" in row ? row.anchor : undefined;
-    items.push(
-      <div className="node" key={row.tag}>
-        <span className={`tag tag-${row.tone}`}>{row.tag}</span>
-        <span className="act" data-anchor={anchor}>
-          {"mark" in row ? (
-            <>
-              {row.text} <u>{row.mark}</u>
-            </>
-          ) : (
-            row.text
-          )}
+/**
+ * Vanguard's screenshot. Until the file exists, a plain stand-in in
+ * Vanguard's ink and dots says what will go there, so nothing pretends
+ * to be the tool.
+ */
+function WorkShot({ className }: { className: string }) {
+  const [missing, setMissing] = useState(false);
+  if (missing) {
+    return (
+      <div className={`${className} work-stand-in`} role="img" aria-label={WORK.standIn}>
+        <span className="work-stand-in-mark" aria-hidden="true">
+          {WORK.titleA}
+          {WORK.titleB}
         </span>
-      </div>,
+        <span className="work-stand-in-text">{WORK.standIn}</span>
+      </div>
     );
-  });
-  items.push(<div className="flow-arrow" key="arrow-result" />);
-  items.push(<div className="flow-arrow-span" key="span-result" />);
-  items.push(
-    <div className="node" key="result">
-      <span className="tick" aria-hidden="true">
-        ✓
-      </span>
-      <span className="act">
-        <strong>{result}</strong>
-      </span>
-    </div>,
-  );
+  }
   return (
-    <div className="flow">
-      {items}
-      <svg className="loop" aria-hidden="true" />
-    </div>
+    <img
+      className={className}
+      src={`${frame1Config.assets.vanguard}${WORK.shot}`}
+      alt={WORK.shotAlt}
+      draggable={false}
+      onError={() => setMissing(true)}
+    />
   );
 }
 
-function StatusText() {
-  const { building, buildingEm } = frame1Config.center;
-  const at = building.indexOf(buildingEm);
-  if (at < 0) return <>{building}</>;
+function CurrentWork() {
   return (
-    <>
-      {building.slice(0, at)}
-      <strong>{buildingEm}</strong>
-      {building.slice(at + buildingEm.length)}
-    </>
-  );
-}
-
-function ResearchPlan() {
-  const plan = frame1Config.researchPlan;
-  return (
-    <article className="research-plan">
-      <h2 id="research-plan-title">{plan.title}</h2>
-      <p className="research-intro">{plan.intro}</p>
-      <ol className="research-steps">
-        {plan.steps.map((step) => (
-          <li key={step.title} className="research-step">
-            <h3>{step.title}</h3>
-            <p>{step.text}</p>
-            <p className="research-result">{step.result}</p>
-          </li>
-        ))}
-      </ol>
-      <p className="research-footer">{plan.footer}</p>
-    </article>
-  );
-}
-
-function Courses() {
-  return (
-    <ul className="courses">
-      {frame1Config.courses.map((course) => (
-        <li key={course.href}>
-          <a className="course" href={course.href} target="_blank" rel="noreferrer noopener">
-            <span className="course-code">{course.code}</span>
-            <span className="course-name">{course.name}</span>
-          </a>
-        </li>
-      ))}
-    </ul>
+    <section className="work" aria-labelledby="work-title">
+      <div className="work-copy">
+        <p className="work-status">
+          <span className="live" aria-hidden="true" />
+          {WORK.status}
+          <span className="live" aria-hidden="true" />
+        </p>
+        <h2 className="work-title" id="work-title">
+          {WORK.titleA}
+          <span className="work-title-b">{WORK.titleB}</span>
+        </h2>
+        <p className="work-kicker">{WORK.kicker}</p>
+        <p className="work-lead">{WORK.lead}</p>
+        <div className="work-cast">
+          <ul className="work-faces">
+            {WORK.cast.map((member, index) => (
+              <li
+                key={member.id}
+                className="work-face"
+                style={{ "--face-o": `var(--face-${index})` } as CSSProperties}
+              >
+                <img
+                  src={`${frame1Config.assets.vanguard}${member.file}`}
+                  alt={`${member.name}, the ${member.role.toLowerCase()}`}
+                  draggable={false}
+                />
+                <span aria-hidden="true">{member.role}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="work-cast-line">{WORK.castLine}</p>
+        </div>
+        <p className="work-next">
+          <span className="work-next-tag">{WORK.nextLabel}</span>
+          {WORK.next}
+        </p>
+        <a className="work-link" href={WORK.href} target="_blank" rel="noreferrer noopener">
+          {WORK.linkLabel} <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <figure className="work-window">
+        <WorkShot className="work-shot" />
+      </figure>
+    </section>
   );
 }
 
@@ -401,12 +285,8 @@ export function Frame1() {
   reducedRef.current = reduced;
   const progressRef = useRef(0);
   const frameRef = useRef<HTMLDivElement>(null);
-  const researchButtonRef = useRef<HTMLButtonElement>(null);
-  const researchCloseRef = useRef<HTMLButtonElement>(null);
-  const whyRef = useRef<HTMLButtonElement>(null);
-  const researchWasOpen = useRef(false);
+  const [variant] = useState(readVariant);
   const [stacked, setStacked] = useState(() => window.innerWidth < frame1Config.stage.stackBelow);
-  const [research, setResearch] = useState<ResearchPose | null>(null);
 
   useLayoutEffect(() => {
     const frame = frameRef.current;
@@ -449,7 +329,6 @@ export function Frame1() {
         frame.style.overflowY = "";
         delete frame.dataset.grow;
       }
-      drawLoop(frame, scale);
       syncStackPage(frame, stack);
     };
 
@@ -493,76 +372,14 @@ export function Frame1() {
     paint(frame, progressRef.current, scale, stack, reduced);
   }, [reduced]);
 
-  useEffect(() => {
-    const button = whyRef.current;
-    const frame = frameRef.current;
-    if (!button || !frame) return;
-    const why = frame1Config.bilkentWhy;
-    const note = attachWhyNote(button, frame, {
-      paragraphs: why.paragraphs,
-      highlights: why.highlights,
-      label: why.label,
-    });
-    return () => note.destroy();
-  }, []);
-
-  useScrollLock(Boolean(research));
-
-  useEffect(() => {
-    if (!research) {
-      if (researchWasOpen.current) researchButtonRef.current?.focus();
-      return;
-    }
-    researchWasOpen.current = true;
-    if (research === "from") {
-      const id = window.requestAnimationFrame(() => {
-        setResearch((current) => (current === "from" ? "open" : current));
-      });
-      return () => window.cancelAnimationFrame(id);
-    }
-    if (research === "open") researchCloseRef.current?.focus();
-    if (research !== "back") return;
-    const timer = window.setTimeout(
-      () => setResearch(null),
-      (reduced ? 0.32 : frame1Config.research.duration + 0.08) * 1000,
-    );
-    return () => window.clearTimeout(timer);
-  }, [research, reduced]);
-
-  useEffect(() => {
-    if (!research) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || research === "back") return;
-      event.preventDefault();
-      setResearch("back");
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [research]);
-
-  const openResearch = (button: HTMLButtonElement) => {
-    researchButtonRef.current = button;
-    setResearch("from");
-  };
-
-  const researchShift = (() => {
-    const button = researchButtonRef.current?.getBoundingClientRect();
-    const frame = frameRef.current?.getBoundingClientRect();
-    if (!button || !frame || button.width < 1) return { x: 0, y: 0 };
-    return {
-      x: button.left + button.width / 2 - (frame.left + frame.width / 2),
-      y: button.top + button.height / 2 - (frame.top + frame.height / 2),
-    };
-  })();
-
   const mask = frame1Config.portraitLayout.mask;
+  const stage = frame1Config.stage;
   const cover = frame1Config.cover;
   const center = frame1Config.center;
-  const buas = frame1Config.buas;
   const style = {
     "--portrait-grade": frame1Config.portraitGrade,
     "--focus": frame1Config.focus,
-    "--min-text": `${frame1Config.stage.minText}px`,
+    "--min-text": `${stage.minText}px`,
     "--mask-cx": `${mask.cx * 100}%`,
     "--mask-cy": `${mask.cy * 100}%`,
     "--mask-rx": `${mask.rx * 100}%`,
@@ -571,38 +388,33 @@ export function Frame1() {
     "--icon-lift": `${frame1Config.icons.lift}px`,
     "--icon-linkedin": frame1Config.icons.linkedin,
     "--icon-radius": `${frame1Config.icons.radius}px`,
-    "--research-time": `${frame1Config.research.duration}s`,
-    "--research-dim": String(frame1Config.research.dim),
-    "--research-blur": `${frame1Config.research.blur}px`,
-    "--research-max": `${frame1Config.research.maxWidth}px`,
-    "--research-height": `${frame1Config.research.maxHeight * 100}%`,
-    "--research-navy": frame1Config.research.navy,
-    "--research-border": frame1Config.research.border,
-    "--research-radius": `${frame1Config.research.radius}px`,
-    "--research-close": `${frame1Config.research.close}px`,
-  } as React.CSSProperties;
-
-  const sheetMotion = () => {
-    if (reduced) return undefined;
-    const pose = research;
-    return {
-      transform:
-        pose === "open"
-          ? "translate(-50%, -50%)"
-          : `translate(-50%, -50%) translate(${researchShift.x}px, ${researchShift.y}px) scale(${frame1Config.research.fromScale})`,
-    };
-  };
+    "--identity-top": String(stage.identityTop),
+    "--work-top": String(stage.workTop),
+    "--work-copy-w": String(WORK.copyWidth),
+    "--work-win-w": String(WORK.windowWidth),
+    "--work-gap": String(WORK.gap),
+    "--work-center-w": String(WORK.centerWidth),
+    "--work-back": String(WORK.backgroundOpacity),
+    "--vg-ink": WORK.colors.ink,
+    "--vg-bone": WORK.colors.bone,
+    "--vg-blood": WORK.colors.blood,
+    "--vg-brass": WORK.colors.brass,
+  } as CSSProperties;
 
   return (
     <main
       ref={frameRef}
-      className={["frame", "is-scroll-opening", reduced ? "is-reduced" : "", research ? "is-research" : ""]
-        .filter(Boolean)
-        .join(" ")}
+      className={["frame", "is-scroll-opening", reduced ? "is-reduced" : ""].filter(Boolean).join(" ")}
       style={style}
       data-stack={stacked ? "1" : "0"}
+      data-work={variant}
     >
       <div className="frame-world">
+        {variant === "background" ? (
+          <div className="work-back" aria-hidden="true">
+            <WorkShot className="work-back-shot" />
+          </div>
+        ) : null}
         <div className="hero-wrap">
           <div className="hero">
             <img
@@ -650,16 +462,6 @@ export function Frame1() {
                   {center.quoteBefore} <em>{center.quoteEm}</em> {center.quoteAfter}
                   <span className="q">”</span>
                 </p>
-                <div className="now">
-                  <p className="status">
-                    <span className="live" aria-hidden="true" />
-                    {center.status}
-                    <span className="live" aria-hidden="true" />
-                  </p>
-                  <p className="now-text">
-                    <StatusText />
-                  </p>
-                </div>
               </div>
             </div>
             <p className="alper-float" aria-hidden="true">
@@ -685,86 +487,8 @@ export function Frame1() {
             </a>
           </div>
         </div>
-
-        <section className="card card-left" aria-label="Breda University of Applied Sciences">
-          <Asset src={frame1Config.assets.buasCampus} alt="Breda University campus" className="scene" />
-          <div className="card-copy">
-            <p className="title">{buas.title}</p>
-            <div className="rule" />
-            <p className="subtitle">{buas.subtitle}</p>
-            <Flow />
-            <button type="button" className="research-open" onClick={(event) => openResearch(event.currentTarget)}>
-              {buas.invite} <span aria-hidden="true">→</span>
-            </button>
-          </div>
-          <a
-            className="mark mark-buas"
-            href={frame1Config.links.buas}
-            target="_blank"
-            rel="noreferrer noopener"
-            aria-label="Breda University of Applied Sciences website"
-          >
-            <PlainLogo src={frame1Config.assets.buasLogo} />
-          </a>
-        </section>
-
-        <section className="card card-right" aria-label="Bilkent University">
-          <Asset src={frame1Config.assets.bilkentCampus} alt="Bilkent University campus" className="scene" />
-          <div className="card-copy">
-            <p className="title">BSc Computer Engineering</p>
-            <div className="rule" />
-            <p className="subtitle">{frame1Config.bilkentWhy.line}</p>
-            <Courses />
-            <div className="why-slot">
-              <button ref={whyRef} type="button" className="why-button">
-                {frame1Config.bilkentWhy.label}
-              </button>
-            </div>
-          </div>
-          <a
-            className="mark mark-bilkent"
-            href={frame1Config.links.bilkent}
-            target="_blank"
-            rel="noreferrer noopener"
-            aria-label="Bilkent University website"
-          >
-            <PlainLogo src={frame1Config.assets.bilkentLogo} />
-          </a>
-        </section>
+        <CurrentWork />
       </div>
-
-      {research ? (
-        <div
-          className="research-layer"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) {
-              setResearch((current) => (current && current !== "back" ? "back" : current));
-            }
-          }}
-        >
-          <div
-            className={reduced ? (research === "open" ? "research-panel is-shown" : "research-panel") : "research-panel"}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="research-plan-title"
-            style={sheetMotion()}
-            onMouseDown={(event) => event.stopPropagation()}
-          >
-            <button
-              ref={researchCloseRef}
-              type="button"
-              className="research-close"
-              aria-label="Close"
-              onClick={() => setResearch("back")}
-            >
-              ×
-            </button>
-            <div className="research-scroll" tabIndex={0}>
-              <ResearchPlan />
-            </div>
-          </div>
-        </div>
-      ) : null}
     </main>
   );
 }

@@ -1,0 +1,649 @@
+/*
+  Education. Desktop follows the 1440×900 stage: lengths are the mock's
+  pixels times --k. Each school takes one half, with its campus photo at the
+  bottom. Below 1000px wide (data-stack) the cards sit one under the other
+  and the page grows.
+*/
+.page-frame:has(.edu[data-stack="1"]) {
+  height: auto;
+  min-height: 100svh;
+}
+
+.page-frame:has(.edu[data-stack="1"]) > .page-fade {
+  height: auto;
+  min-height: 100svh;
+}
+
+.edu {
+  --k: 1;
+  --min-text: 13px;
+  --gold: #efc785;
+  --ink: #f4efe6;
+  --muted: #9b968d;
+  --card-o: 0;
+  --card-x: 0;
+  position: relative;
+  width: 100%;
+  height: 100svh;
+  overflow: hidden;
+  background: #000;
+  color: var(--ink);
+  font-family: var(--font-text), sans-serif;
+  font-synthesis: none;
+}
+
+.edu * {
+  box-sizing: border-box;
+}
+
+.edu-world {
+  position: absolute;
+  inset: 0;
+  transition: filter var(--research-time, 0.45s) ease;
+}
+
+.edu.is-research .edu-world {
+  filter: brightness(var(--research-dim, 0.3)) blur(var(--research-blur, 3px));
+}
+
+.edu .card {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+  pointer-events: none;
+}
+
+.edu .card-left {
+  left: 0;
+  opacity: var(--card-o);
+  transform: translate3d(calc(var(--card-x) * -1px), 0, 0);
+}
+
+.edu .card-right {
+  right: 0;
+  opacity: var(--card-o);
+  transform: translate3d(calc(var(--card-x) * 1px), 0, 0);
+}
+
+.edu .scene {
+  position: absolute;
+  bottom: 0;
+  display: block;
+  height: calc(var(--scene-h) * 1px * var(--k));
+  width: auto;
+  max-width: none;
+  pointer-events: none;
+}
+
+.edu .card-left .scene {
+  left: 0;
+}
+
+.edu .card-right .scene {
+  right: 0;
+}
+
+.edu .card-copy {
+  position: absolute;
+  z-index: 2;
+  top: calc(72px * var(--k));
+  width: calc(var(--copy-w) * 1px * var(--k));
+  color: var(--ink);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
+}
+
+.edu .card-left .card-copy {
+  left: calc(72px * var(--k));
+  text-align: left;
+}
+
+.edu .card-right .card-copy {
+  right: calc(72px * var(--k));
+  text-align: right;
+}
+
+.edu .card a,
+.edu .card button {
+  pointer-events: auto;
+}
+
+.edu .title {
+  margin: 0;
+  font-family: var(--font-text), sans-serif;
+  font-weight: 700;
+  font-size: max(var(--min-text), calc(32px * var(--k)));
+  line-height: 1.15;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.edu .rule {
+  height: 1px;
+  margin: calc(20px * var(--k)) 0 calc(16px * var(--k));
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.edu .subtitle {
+  margin: 0 0 calc(18px * var(--k));
+  font-family: var(--font-name), "Instrument Serif", serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: max(var(--min-text), calc(24px * var(--k)));
+  line-height: 1.25;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.edu .flow {
+  position: relative;
+  display: grid;
+  grid-template-columns: calc(160px * var(--k)) auto;
+  justify-content: start;
+  column-gap: calc(16px * var(--k));
+}
+
+.edu .node {
+  display: contents;
+}
+
+.edu .tag {
+  align-self: center;
+  justify-self: start;
+  padding: calc(5px * var(--k)) calc(11px * var(--k));
+  border-radius: 999px;
+  background: var(--gold);
+  color: #14110d;
+  font-family: var(--font-text), sans-serif;
+  font-weight: 700;
+  font-size: max(var(--min-text), calc(11px * var(--k)));
+  line-height: 1.2;
+  letter-spacing: 0.05em;
+  text-shadow: none;
+  white-space: nowrap;
+}
+
+.edu .tag-generator {
+  background: #8fd3c4;
+}
+
+.edu .tag-tester {
+  background: #f4a38a;
+}
+
+.edu .act {
+  align-self: center;
+  justify-self: start;
+  font-family: var(--font-text), sans-serif;
+  font-weight: 500;
+  font-size: max(var(--min-text), calc(18px * var(--k)));
+  line-height: 1.3;
+  color: var(--ink);
+  text-align: left;
+  text-wrap: pretty;
+}
+
+.edu .act strong {
+  font-weight: 800;
+}
+
+.edu .act u {
+  text-decoration: none;
+  background: linear-gradient(
+    transparent 62%,
+    rgba(239, 199, 133, 0.55) 62%,
+    rgba(239, 199, 133, 0.55) 92%,
+    transparent 92%
+  );
+}
+
+.edu .flow-arrow {
+  position: relative;
+  grid-column: 1;
+  width: 2px;
+  height: calc(20px * var(--k));
+  margin: calc(5px * var(--k)) 0 calc(5px * var(--k)) calc(40px * var(--k));
+  background: linear-gradient(rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.2));
+}
+
+.edu .flow-arrow::after {
+  content: "";
+  position: absolute;
+  left: -4px;
+  bottom: -3px;
+  border: 5px solid transparent;
+  border-top-color: rgba(255, 255, 255, 0.55);
+}
+
+.edu .flow-arrow-span {
+  grid-column: 2;
+}
+
+.edu .tick {
+  align-self: center;
+  justify-self: start;
+  display: grid;
+  place-items: center;
+  width: max(22px, calc(26px * var(--k)));
+  height: max(22px, calc(26px * var(--k)));
+  margin-left: calc(28px * var(--k));
+  border-radius: 50%;
+  background: var(--gold);
+  color: #14110d;
+  font-family: var(--font-text), sans-serif;
+  font-weight: 700;
+  font-size: max(13px, calc(13px * var(--k)));
+  line-height: 1;
+  text-shadow: none;
+}
+
+.edu .loop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.edu .research-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: calc(36px * var(--k));
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--gold);
+  font-family: var(--font-name), "Instrument Serif", serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: max(var(--min-text), calc(22px * var(--k)));
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-align: inherit;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
+  cursor: pointer;
+}
+
+.edu .courses {
+  display: grid;
+  gap: calc(22px * var(--k));
+  margin: calc(4px * var(--k)) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.edu .course {
+  display: grid;
+  gap: calc(5px * var(--k));
+  justify-items: end;
+  color: inherit;
+  text-decoration: none;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
+}
+
+.edu .course-code {
+  font-family: var(--font-text), sans-serif;
+  font-weight: 600;
+  font-size: max(var(--min-text), calc(12px * var(--k)));
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  color: #b9c6ff;
+}
+
+.edu .course-name {
+  font-family: var(--font-text), sans-serif;
+  font-weight: 500;
+  font-size: max(var(--min-text), calc(19px * var(--k)));
+  line-height: 1.3;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.18);
+  text-underline-offset: 5px;
+  text-wrap: balance;
+}
+
+.edu .why-slot {
+  margin-top: calc(30px * var(--k));
+}
+
+.edu .card-right .why-slot {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.edu .mark {
+  position: absolute;
+  z-index: 3;
+  bottom: calc(24px * var(--k));
+  display: block;
+  line-height: 0;
+  pointer-events: auto;
+}
+
+.edu .mark-buas {
+  left: calc(26px * var(--k));
+}
+
+.edu .mark-bilkent {
+  right: calc(22px * var(--k));
+}
+
+.edu .mark img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-height: calc(48px * var(--k));
+  max-width: min(220px, 42vw);
+  filter: brightness(0) invert(93%) drop-shadow(0 2px 8px rgba(0, 0, 0, 0.85));
+}
+
+.edu .mark img.is-plain {
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.85));
+}
+
+.edu .placeholder {
+  display: grid;
+  place-items: center;
+  min-height: 80px;
+  background: #8a8a8a;
+  color: #1c1c1c;
+  font-size: max(var(--min-text), 13px);
+}
+
+.edu .research-open:focus-visible,
+.edu .mark:focus-visible,
+.edu .course:focus-visible,
+.edu .research-close:focus-visible {
+  outline: 2px solid var(--focus, #f2eee6);
+  outline-offset: 3px;
+}
+
+.edu .research-open:focus:not(:focus-visible),
+.edu .mark:focus:not(:focus-visible),
+.edu .course:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.edu .why-panel {
+  width: min(520px, calc(100% - 32px));
+  max-width: min(520px, calc(100% - 32px));
+}
+
+/* The research panel grows out of its button and shrinks back into it. */
+.edu .research-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+}
+
+.edu .research-panel {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: flex;
+  flex-direction: column;
+  width: min(var(--research-max, 900px), 92%);
+  height: var(--research-height, 88%);
+  overflow: hidden;
+  background: var(--research-navy, #1b2030);
+  border: 1px solid var(--research-border, rgba(255, 255, 255, 0.15));
+  border-radius: var(--research-radius, 12px);
+  transform: translate(-50%, -50%);
+  transition: transform var(--research-time, 0.45s) cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.edu .research-scroll {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(242, 238, 230, 0.4) transparent;
+}
+
+.edu .research-scroll:focus-visible {
+  outline: 2px solid var(--focus, #f2eee6);
+  outline-offset: -6px;
+}
+
+.edu .research-plan {
+  padding: 28px 72px 40px 36px;
+  color: #fff;
+  text-align: left;
+}
+
+.edu .research-plan h2 {
+  margin: 0 0 14px;
+  color: var(--ink);
+  font-family: var(--font-name), "Instrument Serif", serif;
+  font-weight: 400;
+  font-size: max(var(--min-text), clamp(28px, 4vw, 36px));
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.edu .research-intro {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.92);
+  font-family: var(--font-text), sans-serif;
+  font-weight: 400;
+  font-size: max(var(--min-text), 17px);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.edu .research-steps {
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: research-step;
+}
+
+.edu .research-step {
+  counter-increment: research-step;
+  display: grid;
+  grid-template-columns: 1.8rem 1fr;
+  column-gap: 12px;
+  row-gap: 6px;
+  margin: 0;
+  padding: 16px 0 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.edu .research-step::before {
+  content: counter(research-step);
+  grid-column: 1;
+  grid-row: 1;
+  color: var(--ink);
+  font-family: var(--font-name), "Instrument Serif", serif;
+  font-size: max(var(--min-text), 22px);
+  line-height: 1.15;
+}
+
+.edu .research-step.is-done::before {
+  color: #8fd3a6;
+}
+
+.edu .research-step h3,
+.edu .research-step p {
+  grid-column: 2;
+}
+
+.edu .research-step h3 {
+  grid-row: 1;
+  margin: 0;
+  color: #fff;
+  font-family: var(--font-text), sans-serif;
+  font-weight: 600;
+  font-size: max(var(--min-text), 18px);
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.edu .research-done {
+  display: inline-block;
+  margin-left: 10px;
+  padding: 3px 8px 2px;
+  border: 1px solid rgba(143, 211, 166, 0.55);
+  border-radius: 999px;
+  color: #8fd3a6;
+  font-family: var(--font-text), sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  vertical-align: 2px;
+}
+
+.edu .research-step p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.9);
+  font-family: var(--font-text), sans-serif;
+  font-weight: 400;
+  font-size: max(var(--min-text), 16px);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.edu .research-step .research-result {
+  margin-top: 2px;
+  color: var(--gold);
+  font-family: var(--font-name), "Instrument Serif", serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: max(var(--min-text), 18px);
+  line-height: 1.35;
+}
+
+.edu .research-footer {
+  margin: 8px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.72);
+  font-family: var(--font-text), sans-serif;
+  font-weight: 400;
+  font-size: max(var(--min-text), 14px);
+  line-height: 1.45;
+}
+
+.edu .research-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1;
+  width: var(--research-close, 44px);
+  height: var(--research-close, 44px);
+  border: 0;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.62);
+  color: #fff;
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.edu.is-reduced .research-panel {
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  transition: opacity 0.28s ease;
+}
+
+.edu.is-reduced .research-panel.is-shown {
+  opacity: 1;
+}
+
+/* One column: each card is its photo with its text under it. */
+.edu[data-stack="1"] {
+  height: auto;
+  min-height: 100svh;
+  overflow: visible;
+}
+
+.edu[data-stack="1"] .edu-world {
+  position: relative;
+  inset: auto;
+}
+
+.edu[data-stack="1"] .card {
+  position: relative;
+  top: auto;
+  right: auto;
+  left: auto;
+  width: 100%;
+  height: auto;
+  opacity: 1;
+  transform: none;
+}
+
+.edu[data-stack="1"] .scene {
+  position: relative;
+  right: auto;
+  bottom: auto;
+  left: auto;
+  width: 100%;
+  height: auto;
+}
+
+.edu[data-stack="1"] .card-copy {
+  position: relative;
+  top: auto;
+  right: auto;
+  left: auto;
+  width: auto;
+  padding: 6px 22px 76px;
+}
+
+.edu[data-stack="1"] .flow {
+  grid-template-columns: minmax(108px, 38%) minmax(0, auto);
+}
+
+.edu[data-stack="1"] .title {
+  font-size: clamp(22px, 6.4vw, 28px);
+}
+
+.edu[data-stack="1"] .subtitle {
+  font-size: clamp(18px, 5vw, 22px);
+}
+
+.edu[data-stack="1"] .act,
+.edu[data-stack="1"] .course-name,
+.edu[data-stack="1"] .research-open {
+  font-size: max(13px, calc(16px * var(--k)));
+}
+
+.edu[data-stack="1"] .mark {
+  bottom: 18px;
+}
+
+.edu[data-stack="1"] .mark img {
+  max-height: 40px;
+}
+
+.edu[data-stack="1"] .research-layer {
+  position: fixed;
+}
+
+.edu[data-stack="1"] .research-plan {
+  padding: 22px 56px 28px 20px;
+}
+
+@media (max-width: 700px) {
+  .edu .research-plan {
+    padding: 22px 62px 32px 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .edu .research-panel,
+  .edu-world {
+    transition: none;
+    animation: none;
+  }
+}
