@@ -70,9 +70,9 @@
 }
 
 /*
-  At 1440 the content is 1296px wide, 72px from each side. The headline and
-  the contact share the top row, the pass runs across, and the films (left)
-  and the hobbies (right) share the last row.
+  Two sides, 1296px together at 1440, with a faint line between them.
+  Left: the headline, the contact and the pass. Right: the hobby tickets
+  and the short films. Each side starts with a small label and a headline.
 */
 
 .frame5-content {
@@ -80,46 +80,35 @@
   z-index: 3;
   display: grid;
   flex: 1 0 auto;
-  grid-template-columns: minmax(0, var(--f5-films-share)) minmax(0, var(--f5-hobbies-share));
-  grid-template-areas:
-    "top top"
-    "pass pass"
-    "films hobbies";
+  grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr);
   column-gap: var(--f5-columns-gap);
-  row-gap: var(--f5-row-gap);
   align-items: start;
   width: min(var(--f5-columns-width), calc(100% - 2 * var(--f5-columns-side)));
   margin: var(--f5-columns-top) auto 0;
   padding-bottom: calc(var(--f5-back-clearance) + 10px);
 }
 
-.frame5-top {
-  grid-area: top;
+.frame5-side {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--f5-columns-gap);
+  flex-direction: column;
+  gap: var(--f5-row-gap);
   min-width: 0;
+}
+
+.frame5-divider {
+  align-self: stretch;
+  width: 1px;
+  background: linear-gradient(transparent, rgba(239, 199, 133, 0.3) 12%, rgba(239, 199, 133, 0.3) 78%, transparent);
 }
 
 .frame5-talk {
-  flex: 1 1 auto;
-  max-width: 640px;
   min-width: 0;
 }
 
-.frame5-pass {
-  grid-area: pass;
-  min-width: 0;
-}
-
-.frame5-films {
-  grid-area: films;
-  min-width: 0;
-}
-
+.frame5-pass,
+.frame5-films,
 .frame5-hobbies {
-  grid-area: hobbies;
+  min-width: 0;
 }
 
 .frame5-label {
@@ -409,30 +398,8 @@
   min-width: 0;
 }
 
-.frame5-hobby-head {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--f5-hobby-line-gap);
-  margin-bottom: var(--f5-hobby-tickets-gap);
-}
-
-.frame5-hobby-heading {
-  margin: 0;
-  font-family: var(--font-frame5), serif;
-  font-style: italic;
-  font-weight: 400;
-  font-size: var(--f5-hobby-heading);
-  line-height: 1.05;
-  color: var(--f5-hobby-heading-color);
-}
-
-.frame5-hobby-line {
-  margin: 0;
-  font-family: var(--font-text), sans-serif;
-  font-size: var(--f5-hobby-size);
-  line-height: 1.4;
-  color: var(--f5-hobby-color);
+.frame5-hobbies .frame5-talk {
+  margin-bottom: var(--f5-row-gap);
 }
 
 /* Straight ticket stubs: cream paper, a warm band, torn along the right edge. */
@@ -560,8 +527,8 @@
 
 /*
   Working with me: one boarding pass on the ticket paper. A band along the
-  top, the fields read left to right, a perforation, and the stub torn on
-  the right with its stamp.
+  top, one row per question, a perforation, and a narrow stub torn on the
+  right. The stamp sits across the perforation.
 */
 
 .frame5-pass-paper {
@@ -592,82 +559,72 @@
 
 .frame5-pass-body {
   min-width: 0;
-  padding: calc(var(--f5-pass-band-h) + 14px) 28px 22px;
+  padding: calc(var(--f5-pass-band-h) + 14px) 26px 14px 24px;
 }
 
 .frame5-pass-title {
-  margin: 0 0 14px;
+  margin: 0 0 6px;
   font-family: var(--font-frame5), "Instrument Serif", serif;
   font-style: italic;
   font-weight: 400;
-  font-size: 30px;
-  line-height: 1.05;
+  font-size: 28px;
+  line-height: 1.1;
   color: var(--f5-pass-ink);
 }
 
-.frame5-pass-fields {
+.frame5-pass-rows {
+  margin: 0;
+}
+
+.frame5-pass-row {
   display: grid;
-  grid-template-columns:
-    minmax(0, 0.85fr) minmax(0, 0.78fr) minmax(0, 0.78fr)
-    minmax(0, 2.2fr) minmax(0, 1.25fr);
+  grid-template-columns: 112px minmax(0, 1fr);
+  column-gap: 12px;
+  align-items: baseline;
+  padding: 9px 0;
+  border-top: 1px solid var(--f5-pass-rule);
 }
 
-.frame5-pass-field {
-  min-width: 0;
-  padding: 2px 22px 0;
-  border-left: 1px solid var(--f5-pass-rule);
+.frame5-pass-row:first-child {
+  border-top: 0;
 }
 
-.frame5-pass-field:first-child {
-  padding-left: 0;
-  border-left: 0;
-}
-
-.frame5-pass-field:last-child {
-  padding-right: 4px;
-}
-
-.frame5-pass-label {
-  margin: 0 0 8px;
+.frame5-pass-row dt {
   font-family: var(--font-text), sans-serif;
   font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.14em;
-  line-height: 1.1;
+  letter-spacing: 0.1em;
+  line-height: 1.2;
   text-transform: uppercase;
   color: rgba(43, 33, 26, 0.6);
 }
 
-.frame5-pass-label.is-also {
-  margin-top: 14px;
+.frame5-pass-row dd {
+  min-width: 0;
+  margin: 0;
 }
 
 .frame5-pass-value {
-  margin: 0;
   font-family: var(--font-frame5), "Instrument Serif", serif;
-  font-size: 25px;
-  line-height: 1.1;
+  font-size: 22px;
+  line-height: 1.15;
   color: var(--f5-pass-ink);
-  text-wrap: balance;
 }
 
 .frame5-pass-focus {
-  margin: 0;
   font-family: var(--font-text), sans-serif;
-  font-size: 22px;
+  font-size: 19px;
   font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: 0.01em;
+  line-height: 1.2;
   color: var(--f5-pass-ink);
 }
 
 /* Every welcome option has the same look: a muted green edge on the paper. */
 .frame5-pass-options {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 7px;
-  margin: 0;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: -3px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -675,8 +632,8 @@
 .frame5-pass-option {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 10px 4px 9px;
+  gap: 5px;
+  padding: 3px 10px 3px 9px;
   border: 1px solid color-mix(in srgb, var(--f5-pass-welcome) 55%, transparent);
   border-radius: 999px;
   background: color-mix(in srgb, var(--f5-pass-welcome) 9%, transparent);
@@ -689,63 +646,75 @@
 }
 
 .frame5-pass-option .frame5-icon {
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
   stroke: var(--f5-pass-welcome);
   stroke-width: 1.7;
 }
 
 .frame5-pass-also {
+  margin-top: 4px;
+  font-family: var(--font-text), sans-serif;
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--f5-pass-ink);
+}
+
+.frame5-pass-also-label {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 13px;
+  color: rgba(43, 33, 26, 0.62);
+}
+
+/* Four interests, two by two. */
+.frame5-pass-also ul {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 14px;
-  row-gap: 5px;
+  grid-template-columns: repeat(2, minmax(0, max-content));
+  column-gap: 20px;
+  row-gap: 1px;
   margin: 0;
   padding: 0;
   list-style: none;
-  font-family: var(--font-text), sans-serif;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1.3;
 }
 
 .frame5-pass-also li {
   position: relative;
-  padding-left: 12px;
+  padding-left: 11px;
+  font-weight: 500;
+  white-space: nowrap;
 }
 
 .frame5-pass-also li::before {
   content: "";
   position: absolute;
   left: 0;
-  top: 0.55em;
-  width: 5px;
-  height: 5px;
+  top: 0.6em;
+  width: 4px;
+  height: 4px;
   border-radius: 50%;
   background: rgba(43, 33, 26, 0.45);
 }
 
 .frame5-pass-note {
-  margin: 12px 0 0;
+  margin: 4px 0 0;
   font-family: var(--font-text), sans-serif;
   font-size: 13px;
   line-height: 1.4;
-  color: rgba(43, 33, 26, 0.75);
+  color: rgba(43, 33, 26, 0.72);
   text-wrap: pretty;
 }
 
 .frame5-pass-cv {
-  display: inline-block;
-  margin-top: 10px;
   font-family: var(--font-frame5), "Instrument Serif", serif;
   font-style: italic;
-  font-size: 17px;
-  line-height: 1.25;
+  font-size: 16px;
+  line-height: 1.2;
   color: var(--f5-pass-ink);
   text-decoration: underline;
   text-decoration-color: rgba(43, 33, 26, 0.3);
   text-underline-offset: 3px;
-  text-wrap: balance;
+  white-space: nowrap;
 }
 
 .frame5-pass-cv:hover,
@@ -757,18 +726,18 @@
   outline-color: var(--f5-pass-ink);
 }
 
-/* The stub, behind a perforation, with the stamp on it. */
 .frame5-pass-stub {
-  display: grid;
-  place-items: center;
-  padding: calc(var(--f5-pass-band-h) + 14px) 22px 18px 16px;
   border-left: 2px dashed rgba(43, 33, 26, 0.28);
 }
 
+/* The stamp, tilted across the perforation at the top right. */
 .frame5-pass-stamp {
-  max-width: 132px;
+  position: absolute;
+  top: 26px;
+  right: calc(var(--f5-pass-stub) - 58px);
+  max-width: 128px;
   margin: 0;
-  padding: 9px 10px;
+  padding: 8px 10px;
   border: 1.5px solid var(--f5-pass-stamp);
   border-radius: 4px;
   box-shadow:
@@ -785,6 +754,7 @@
   opacity: 0.92;
   mix-blend-mode: multiply;
   transform: rotate(var(--f5-pass-stamp-tilt));
+  pointer-events: none;
 }
 
 .frame5 a:focus-visible,
@@ -794,23 +764,41 @@
   outline-offset: 3px;
 }
 
-/* The short films: two covers side by side, each opening the film overlay. */
+/* The short films, small: one row per film, the cover on the left and its title beside it. */
 
-.frame5-covers,
-.frame5-film-texts {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  column-gap: var(--f5-card-gap);
+.frame5-films-heading {
+  margin: 0;
+  font-family: var(--font-frame5), serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: var(--f5-hobby-heading);
+  line-height: 1.1;
+  color: var(--f5-hobby-heading-color);
 }
 
 .frame5-films-intro {
-  margin: 0;
+  margin: 6px 0 14px;
   max-width: 46ch;
   font-family: var(--font-text), sans-serif;
   font-size: var(--f5-intro-size);
   line-height: 1.45;
   color: var(--f5-intro-color);
   text-wrap: pretty;
+}
+
+.frame5-reel {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.frame5-reel-item {
+  display: grid;
+  grid-template-columns: var(--f5-thumb-w) minmax(0, 1fr);
+  column-gap: 16px;
+  align-items: center;
 }
 
 .frame5-cover {
@@ -841,8 +829,8 @@
   top: 50%;
   display: grid;
   place-items: center;
-  width: var(--f5-play-size);
-  height: var(--f5-play-size);
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   background: var(--f5-play-bg);
   border: 1px solid rgba(255, 255, 255, 0.55);
@@ -864,26 +852,20 @@
   transform: scale(var(--f5-cover-scale));
 }
 
-/* The content warning, shown once: the mark and the sentence centered on the darkened cover. */
+/* On the small cover the warning is the mark on the darkened image; the sentence sits beside it. */
 .frame5-cover-warning {
   position: absolute;
   inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 10px 14px;
+  display: grid;
+  place-items: center;
   background: var(--f5-warning-veil);
-  text-align: center;
   pointer-events: none;
 }
 
 .frame5-warning-mark {
   display: block;
-  flex: none;
-  width: var(--f5-warning-mark);
-  height: var(--f5-warning-mark);
+  width: 30px;
+  height: 30px;
   overflow: visible;
   color: var(--f5-warning-color);
   fill: none;
@@ -897,16 +879,6 @@
   stroke-width: 3.4;
 }
 
-.frame5-cover-warning-text {
-  max-width: 22em;
-  font-family: var(--font-text), sans-serif;
-  font-size: var(--f5-warning-text);
-  font-weight: 500;
-  line-height: 1.35;
-  color: var(--f5-warning-ink);
-  text-wrap: balance;
-}
-
 .frame5-cover.is-hot .frame5-play,
 .frame5-cover:hover .frame5-play,
 .frame5-cover:focus-visible .frame5-play {
@@ -916,29 +888,44 @@
 }
 
 .frame5-film-text {
-  padding-top: var(--f5-card-text-gap);
-  font-size: var(--f5-card-size);
-  line-height: var(--f5-card-line);
-  color: var(--f5-card-color);
+  min-width: 0;
   cursor: pointer;
 }
 
-.frame5-film-title {
+.frame5-film-title,
+.frame5-film-year,
+.frame5-film-warning {
   margin: 0;
+}
+
+.frame5-film-title {
+  font-family: var(--font-text), sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--f5-white);
   text-wrap: balance;
 }
 
-.frame5-film-title {
-  font-size: var(--f5-card-title-size);
-  font-weight: var(--f5-card-title-weight);
-  color: var(--f5-white);
+.frame5-reel-item.is-hot .frame5-film-title {
+  text-decoration: underline;
+  text-decoration-color: rgba(242, 238, 230, 0.4);
+  text-underline-offset: 4px;
 }
 
 .frame5-film-year {
-  margin-left: var(--f5-year-gap);
-  font-size: var(--f5-card-size);
-  font-weight: 400;
+  margin-top: 2px;
+  font-family: var(--font-text), sans-serif;
+  font-size: 14px;
   color: var(--f5-card-color);
+}
+
+.frame5-film-warning {
+  margin-top: 6px;
+  font-family: var(--font-text), sans-serif;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--f5-warning-color);
 }
 
 /* Back to the beginning, centered near the bottom. */
@@ -1116,51 +1103,22 @@
   }
 }
 
-/* Narrower screens: the pass fields fold into two rows, and the headline sits over the contact. */
-@media (max-width: 1179.98px) {
-  .frame5-top {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 28px;
-  }
-
-  .frame5-pass-fields {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    row-gap: 18px;
-  }
-
-  .frame5-pass-field.is-focus {
-    grid-column: span 2;
-  }
-
-  .frame5-pass-field.is-focus,
-  .frame5-pass-field.is-lang {
-    padding-top: 18px;
-    border-top: 1px solid var(--f5-pass-rule);
-  }
-
-  .frame5-pass-field.is-focus {
-    padding-left: 0;
-    border-left: 0;
-  }
-}
-
-/* The films and the hobbies one under the other. */
-@media (max-width: 999.98px) {
+/* The two sides one under the other: work first, then the rest. */
+@media (max-width: 1099.98px) {
   .frame5-content {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      "top"
-      "pass"
-      "films"
-      "hobbies";
+    row-gap: 56px;
+    max-width: 680px;
+  }
+
+  .frame5-divider {
+    height: 1px;
+    width: auto;
+    background: linear-gradient(to right, transparent, rgba(239, 199, 133, 0.3) 15%, rgba(239, 199, 133, 0.3) 85%, transparent);
   }
 }
 
-/*
-  Phones: one column in reading order. The pass stands upright, its fields
-  one under the other and its stub at the bottom. The frame grows with the content.
-*/
+/* Phones: one column in reading order. The frame grows with the content. */
 @media (max-width: 699.98px) {
   .frame5 {
     display: block;
@@ -1172,7 +1130,7 @@
     width: auto;
     margin: 0;
     padding-bottom: 0;
-    row-gap: 40px;
+    row-gap: 44px;
   }
 
   .frame5-contact {
@@ -1200,81 +1158,35 @@
   }
 
   .frame5-pass-paper {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 28px;
   }
 
   .frame5-pass-body {
-    padding: calc(var(--f5-pass-band-h) + 14px) 26px 18px 20px;
+    padding: calc(var(--f5-pass-band-h) + 12px) 18px 14px 18px;
   }
 
-  .frame5-pass-fields {
+  .frame5-pass-row {
     grid-template-columns: minmax(0, 1fr);
-    row-gap: 0;
-  }
-
-  .frame5-pass-field,
-  .frame5-pass-field.is-focus,
-  .frame5-pass-field.is-lang {
-    grid-column: auto;
-    padding: 14px 0;
-    border-left: 0;
-    border-top: 1px solid var(--f5-pass-rule);
-  }
-
-  .frame5-pass-field:first-child {
-    padding-top: 0;
-    border-top: 0;
+    row-gap: 6px;
   }
 
   .frame5-pass-options {
-    flex-direction: row;
-    flex-wrap: wrap;
-  }
-
-  .frame5-pass-stub {
-    padding: 18px 26px 20px 20px;
-    border-left: 0;
-    border-top: 2px dashed rgba(43, 33, 26, 0.28);
+    margin-top: 0;
   }
 
   .frame5-pass-stamp {
+    position: relative;
+    top: auto;
+    right: auto;
+    grid-column: 1 / -1;
+    justify-self: center;
     max-width: none;
+    margin: 4px 0 20px;
   }
 
-  .frame5-covers {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 0;
-  }
-
-  .frame5-covers,
-  .frame5-film-texts {
-    display: contents;
-  }
-
-  .frame5-films {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .frame5-films .frame5-hobby-head {
-    order: 0;
-  }
-
-  .frame5-cover:nth-child(1) {
-    order: 1;
-  }
-
-  .frame5-film-text:nth-child(1) {
-    order: 2;
-  }
-
-  .frame5-cover:nth-child(2) {
-    order: 3;
-    margin-top: 24px;
-  }
-
-  .frame5-film-text:nth-child(2) {
-    order: 4;
+  .frame5-reel-item {
+    grid-template-columns: 132px minmax(0, 1fr);
+    column-gap: 14px;
   }
 
   .frame5-cover.is-hot,

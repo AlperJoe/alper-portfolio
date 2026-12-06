@@ -62,8 +62,8 @@ export const frame5 = {
     welcome: "#4F7A55",
     stampColor: "#B23A26",
     stampTilt: -8,
-    /** Width of the stub, in pixels. */
-    stub: 170,
+    /** Width of the stub, in pixels. The stamp sits across the perforation. */
+    stub: 72,
     shadow: "drop-shadow(0 12px 18px rgba(0, 0, 0, 0.45)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35))",
   },
 
@@ -95,24 +95,21 @@ export const frame5 = {
   grainAlpha: 0.05,
 
   /**
-   * The layout at 1440×900: the pair of columns is 1296px wide, 72px from
-   * each side. The headline and the contact share the top row, the pass
-   * runs across under them, and the films and the hobbies share the last
-   * row, films on the left. A short screen lets the frame grow instead of
-   * overlapping.
+   * Two sides at 1440×900, 1296px together, 72px from each side of the
+   * screen. The left side is work: the headline, the contact and the pass.
+   * The right side is the rest of me: the hobby tickets and the short
+   * films. A faint line runs between them. A short screen lets the frame
+   * grow instead of overlapping.
    */
   columns: {
-    top: 80,
+    top: 92,
     width: 1296,
-    /** Space between the films and the hobbies, and between the headline and the contact. */
-    gap: 56,
-    /** Space between the rows. */
-    rowGap: 32,
+    /** Space on each side of the line between the two sides. */
+    gap: 64,
+    /** Space between the blocks on one side. */
+    rowGap: 26,
     /** Side margin once the screen is too narrow for 1296px. */
     minSide: 24,
-    /** Share of the last row the films take; the hobbies take the rest. */
-    films: 5,
-    hobbies: 8,
   },
 
   /** Small label above the headline. At least 13px. */
@@ -200,7 +197,10 @@ export const frame5 = {
     githubColor: "#181717",
     linkedinBackground: "#0A66C2",
     linkedinColor: "#FFFFFF",
-    /** Block under the contact details and the photo, across this half. */
+    /**
+     * The right side. The heading is its small label and the line its
+     * headline, set like the label and headline on the left.
+     */
     hobbies: {
       heading: "Conversation starters",
       line: "If you'd rather not start with work, pick one of these.",
@@ -212,8 +212,8 @@ export const frame5 = {
         { id: "piece", label: "Board games" },
         { id: "pan", label: "Cooking every day" },
       ] satisfies { id: HobbyIcon; label: string; detail?: string }[],
-      /** Instrument Serif italic, gold. The films heading uses the same size. */
-      headingSize: "32px",
+      /** Instrument Serif italic, gold: the small films heading. */
+      headingSize: "26px",
       headingColor: "#EFC785",
       /** Archivo, on its own line under the heading. */
       textSize: "16px",
@@ -258,10 +258,12 @@ export const frame5 = {
     },
   },
 
-  /** The short films, in the last row on the left. Each opens the same overlay as before. */
+  /** The short films, small, under the hobby tickets. Each opens the same overlay as before. */
   endingB: {
     heading: "Beyond programming: my short films",
     intro: "Two unscripted short films. I chose them because they can be watched without a language barrier.",
+    /** Width of each small cover, in pixels. */
+    thumbWidth: 160,
     introSize: "15px",
     introColor: "rgba(242, 238, 230, 0.72)",
     cardGap: "24px",
