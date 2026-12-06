@@ -82,7 +82,16 @@
   object-position: 50% 100%;
   -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.3) 22%, #000 54%);
   mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.3) 22%, #000 54%);
+  transform: translateY(calc(var(--drop, 0) * 1px * var(--k)));
   pointer-events: none;
+}
+
+.edu .card-left .scene {
+  --drop: var(--drop-buas);
+}
+
+.edu .card-right .scene {
+  --drop: var(--drop-bilkent);
 }
 
 .edu .card-copy {
@@ -204,18 +213,30 @@
 }
 
 /* School marks above the titles, in one light color. */
+/* Both marks sit on the same baseline in a box as tall as the taller one, so the two titles line up. */
 .edu .crest {
-  display: inline-block;
+  display: inline-flex;
+  align-items: flex-end;
+  height: calc(max(var(--crest-buas), var(--crest-bilkent)) * 1px * var(--k));
   margin: 0 0 calc(22px * var(--k));
   line-height: 0;
+  vertical-align: top;
 }
 
 .edu .crest img {
   display: block;
   width: auto;
-  height: calc(var(--crest) * 1px * var(--k));
+  height: calc(var(--crest-h) * 1px * var(--k));
   max-width: calc(320px * var(--k));
   filter: brightness(0) invert(93%) drop-shadow(0 2px 8px rgba(0, 0, 0, 0.85));
+}
+
+.edu .card-left .crest {
+  --crest-h: var(--crest-buas);
+}
+
+.edu .card-right .crest {
+  --crest-h: var(--crest-bilkent);
 }
 
 .edu .crest img.is-plain {
@@ -259,15 +280,6 @@
   width: calc(16px * var(--k));
   height: 2px;
   background: #ed7624;
-}
-
-.edu .supervisors {
-  margin: calc(18px * var(--k)) 0 0;
-  color: rgba(242, 238, 230, 0.6);
-  font-family: var(--font-text), sans-serif;
-  font-weight: 400;
-  font-size: max(var(--min-text), calc(13px * var(--k)));
-  line-height: 1.4;
 }
 
 /*
@@ -602,6 +614,7 @@
   object-fit: initial;
   -webkit-mask-image: none;
   mask-image: none;
+  transform: none;
 }
 
 .edu[data-stack="1"] .card-copy {
@@ -619,6 +632,10 @@
 
 .edu[data-stack="1"] .place {
   display: block;
+}
+
+.edu[data-stack="1"] .crest {
+  height: auto;
 }
 
 .edu[data-stack="1"] .crest img {
