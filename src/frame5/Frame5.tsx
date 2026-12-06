@@ -4,7 +4,7 @@ import { FrameEffects } from "../frame1/effectsCanvas";
 import { useScrollLock } from "../transitions/scrollLock";
 import { travelTo } from "../transitions/pages";
 import { usePageOnScreen } from "../transitions/usePageOnScreen";
-import { frame5, type Film, type HobbyIcon } from "./config";
+import { frame5, type Film, type HobbyIcon, type WorkIcon } from "./config";
 import "./Frame5.css";
 
 const A = frame5.endingA;
@@ -12,6 +12,7 @@ const B = frame5.endingB;
 const OVERLAY = frame5.overlay;
 const WARNING = frame5.warning;
 const TICKET = A.hobbies.ticket;
+const W = frame5.work;
 
 const GRAIN = {
   steam: false,
@@ -170,6 +171,107 @@ function HobbyIcon({ id }: { id: HobbyIcon }) {
       <rect x="12.6" y="9.8" width="9" height="9" rx="1.8" transform="rotate(8 17.1 14.3)" />
       <path d="M15 12.1h.01M17.1 14.3h.01M19.2 16.5h.01" strokeWidth="2.2" />
     </Icon>
+  );
+}
+
+function WorkIconMark({ id }: { id: WorkIcon }) {
+  if (id === "remote") {
+    return (
+      <Icon>
+        <path d="M3.5 11.4 12 4.6l8.5 6.8" />
+        <path d="M6 9.6V20h12V9.6" />
+        <path d="M10.2 20v-5.2h3.6V20" />
+      </Icon>
+    );
+  }
+  if (id === "hybrid") {
+    return (
+      <Icon>
+        <path d="M1.8 13.2 6.6 9.4l4.8 3.8" />
+        <path d="M3.4 12.1V20h6.4v-7.9" />
+        <path d="M13.6 20V5.2h8V20" />
+        <path d="M16.2 8.6h2.8M16.2 12h2.8M16.2 15.4h2.8" />
+        <path d="M1.2 20h21.6" />
+      </Icon>
+    );
+  }
+  return (
+    <Icon>
+      <path d="M5.6 20.2V3.6h12.8v16.6" />
+      <path d="M8.8 7.2h2M13.2 7.2h2M8.8 10.8h2M13.2 10.8h2M8.8 14.4h2M13.2 14.4h2" />
+      <path d="M10.8 20.2v-2.8h2.4v2.8" />
+      <path d="M3.4 20.2h17.2" />
+    </Icon>
+  );
+}
+
+/**
+ * Working with me as one boarding pass: the fields on the left, read left
+ * to right, and the stub on the right with its stamp. Every welcome option
+ * has the same look, so none of them reads as the preferred one.
+ */
+function WorkPass({ cv }: { cv: string }) {
+  return (
+    <section className="frame5-pass" aria-labelledby="frame5-pass-title">
+      <div className="frame5-pass-paper">
+        <div className="frame5-pass-body">
+          <h3 id="frame5-pass-title" className="frame5-pass-title">
+            {W.title}
+          </h3>
+          <div className="frame5-pass-fields">
+            <div className="frame5-pass-field is-based">
+              <p className="frame5-pass-label">{W.basedInLabel}</p>
+              <p className="frame5-pass-value">{W.basedIn}</p>
+            </div>
+            <div className="frame5-pass-field is-work">
+              <p className="frame5-pass-label">{W.workLabel}</p>
+              <ul className="frame5-pass-options">
+                {W.arrangements.map((item) => (
+                  <li key={item.id} className="frame5-pass-option">
+                    <WorkIconMark id={item.id} />
+                    {item.label}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="frame5-pass-field is-open">
+              <p className="frame5-pass-label">{W.openToLabel}</p>
+              <ul className="frame5-pass-options">
+                {W.employment.map((item) => (
+                  <li key={item} className="frame5-pass-option">
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="frame5-pass-field is-focus">
+              <p className="frame5-pass-label">{W.focusLabel}</p>
+              <p className="frame5-pass-focus">{W.focus}</p>
+              <p className="frame5-pass-label is-also">{W.alsoLabel}</p>
+              <ul className="frame5-pass-also">
+                {W.also.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+              <p className="frame5-pass-note">{W.scope}</p>
+            </div>
+            <div className="frame5-pass-field is-lang">
+              <p className="frame5-pass-label">{W.languagesLabel}</p>
+              <p className="frame5-pass-value">{W.languages.join(" / ")}</p>
+              <p className="frame5-pass-note">{W.languagesNote}</p>
+              <a className="frame5-pass-cv" href={cv} target="_blank" rel="noopener noreferrer">
+                {W.cvLabel}
+                {"\u00a0"}
+                <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </div>
+        </div>
+        <div className="frame5-pass-stub">
+          <p className="frame5-pass-stamp">{W.stamp}</p>
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -434,13 +536,24 @@ export function Frame5() {
     "--f5-white-55": frame5.white55,
     "--f5-white-70": frame5.white70,
     "--f5-focus": frame5.focus,
-    "--f5-or-inset": `${frame5.or.inset}px`,
-    "--f5-or-size": frame5.or.size,
-    "--f5-or-color": frame5.or.color,
-    "--f5-or-line": frame5.or.line,
     "--f5-columns-top": `${frame5.columns.top}px`,
     "--f5-columns-width": `${frame5.columns.width}px`,
     "--f5-columns-gap": `${frame5.columns.gap}px`,
+    "--f5-row-gap": `${frame5.columns.rowGap}px`,
+    "--f5-films-share": `${frame5.columns.films}fr`,
+    "--f5-hobbies-share": `${frame5.columns.hobbies}fr`,
+    "--f5-intro-size": B.introSize,
+    "--f5-intro-color": B.introColor,
+    "--f5-pass-paper": W.paper,
+    "--f5-pass-ink": W.ink,
+    "--f5-pass-band": W.band,
+    "--f5-pass-band-h": W.bandHeight,
+    "--f5-pass-rule": W.rule,
+    "--f5-pass-welcome": W.welcome,
+    "--f5-pass-stamp": W.stampColor,
+    "--f5-pass-stamp-tilt": `${W.stampTilt}deg`,
+    "--f5-pass-stub": `${W.stub}px`,
+    "--f5-pass-shadow": W.shadow,
     "--f5-columns-side": `${frame5.columns.minSide}px`,
     "--f5-headline-size": frame5.headline.size,
     "--f5-headline-line": String(frame5.headline.line),
@@ -457,7 +570,6 @@ export function Frame5() {
     "--f5-label-tracking": frame5.label.tracking,
     "--f5-label-gap": frame5.label.gap,
     "--f5-label-color": frame5.label.color,
-    "--f5-a-gap": A.lineGap,
     "--f5-photo-w": `${A.photoWidth}px`,
     "--f5-photo-h": `${A.photoHeight}px`,
     "--f5-photo-border": `${A.photoBorder}px`,
@@ -485,7 +597,6 @@ export function Frame5() {
     "--f5-hobby-color": A.hobbies.textColor,
     "--f5-hobby-line-gap": A.hobbies.lineGap,
     "--f5-hobby-tickets-gap": A.hobbies.ticketsGap,
-    "--f5-hobby-gap": A.hobbies.topGap,
     "--f5-hobby-icon": A.hobbies.iconSize,
     "--f5-ticket-paper": TICKET.paper,
     "--f5-ticket-ink": TICKET.ink,
@@ -501,11 +612,6 @@ export function Frame5() {
     "--f5-stamp-size": `${TICKET.stamp.size}px`,
     "--f5-stamp-font": TICKET.stamp.fontSize,
     "--f5-stamp-tilt": `${TICKET.stamp.tilt}deg`,
-    "--f5-second-gap": B.secondGap,
-    "--f5-second-size": B.secondSize,
-    "--f5-second-line": String(B.secondLine),
-    "--f5-second-color": B.secondColor,
-    "--f5-b-gap": B.lineGap,
     "--f5-card-gap": B.cardGap,
     "--f5-card-size": B.cardTextSize,
     "--f5-card-title-size": B.cardTitleSize,
@@ -553,9 +659,11 @@ export function Frame5() {
       <div className="frame5-tint depth-back" aria-hidden="true" />
 
       <div className="frame5-content">
-        <div className="frame5-ending frame5-ending-a">
-          <p className="frame5-label">{A.label}</p>
-          <h2 className="frame5-line">{A.line}</h2>
+        <div className="frame5-top">
+          <header className="frame5-talk">
+            <p className="frame5-label">{A.label}</p>
+            <h2 className="frame5-line">{A.line}</h2>
+          </header>
           <div className="frame5-contact">
             <figure className="frame5-photo">
               <img src={A.photo} alt="Alper Bozkurt" width={A.photoWidth} height={A.photoHeight} />
@@ -621,50 +729,17 @@ export function Frame5() {
               </li>
             </ul>
           </div>
-          <section className="frame5-hobbies" aria-labelledby="frame5-hobbies-heading">
-            <div className="frame5-hobby-head">
-              <h3 id="frame5-hobbies-heading" className="frame5-hobby-heading">
-                {A.hobbies.heading}
-              </h3>
-              <p className="frame5-hobby-line">{A.hobbies.line}</p>
-            </div>
-            <ul className="frame5-tickets">
-              {A.hobbies.items.map((item) => {
-                const ticketStyle = { "--f5-ticket-band": TICKET.look[item.id].band } as CSSProperties;
-                const stamped = TICKET.stamp.on === item.id;
-                return (
-                  <li
-                    key={item.id}
-                    className={stamped ? "frame5-ticket is-stamped" : "frame5-ticket"}
-                    style={ticketStyle}
-                  >
-                    <div className="frame5-ticket-paper">
-                      <HobbyIcon id={item.id} />
-                      <span className="frame5-ticket-copy">
-                        <span className="frame5-ticket-label">{item.label}</span>
-                        {item.detail ? <span className="frame5-ticket-detail">{item.detail}</span> : null}
-                      </span>
-                      {stamped ? (
-                        <span className="frame5-stamp" aria-hidden="true">
-                          {TICKET.stamp.text}
-                        </span>
-                      ) : null}
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
         </div>
 
-        <div className="frame5-or" aria-hidden="true">
-          <span>{frame5.or.text}</span>
-        </div>
+        <WorkPass cv={A.cv} />
 
-        <div className="frame5-ending frame5-ending-b">
-          <p className="frame5-label">{B.label}</p>
-          <h2 className="frame5-line">{B.line}</h2>
-          <p className="frame5-second">{B.second}</p>
+        <section className="frame5-films" aria-labelledby="frame5-films-heading">
+          <div className="frame5-hobby-head">
+            <h3 id="frame5-films-heading" className="frame5-hobby-heading">
+              {B.heading}
+            </h3>
+            <p className="frame5-films-intro">{B.intro}</p>
+          </div>
           <div className="frame5-covers" id={frame5.mainId}>
             {B.films.map((film) => (
               <button
@@ -705,11 +780,45 @@ export function Frame5() {
                 <p className="frame5-film-title">
                   {film.title} <span className="frame5-film-year">{film.year}</span>
                 </p>
-                <p className="frame5-film-summary">{film.summary}</p>
               </div>
             ))}
           </div>
-        </div>
+        </section>
+
+        <section className="frame5-hobbies" aria-labelledby="frame5-hobbies-heading">
+          <div className="frame5-hobby-head">
+            <h3 id="frame5-hobbies-heading" className="frame5-hobby-heading">
+              {A.hobbies.heading}
+            </h3>
+            <p className="frame5-hobby-line">{A.hobbies.line}</p>
+          </div>
+          <ul className="frame5-tickets">
+            {A.hobbies.items.map((item) => {
+              const ticketStyle = { "--f5-ticket-band": TICKET.look[item.id].band } as CSSProperties;
+              const stamped = TICKET.stamp.on === item.id;
+              return (
+                <li
+                  key={item.id}
+                  className={stamped ? "frame5-ticket is-stamped" : "frame5-ticket"}
+                  style={ticketStyle}
+                >
+                  <div className="frame5-ticket-paper">
+                    <HobbyIcon id={item.id} />
+                    <span className="frame5-ticket-copy">
+                      <span className="frame5-ticket-label">{item.label}</span>
+                      {item.detail ? <span className="frame5-ticket-detail">{item.detail}</span> : null}
+                    </span>
+                    {stamped ? (
+                      <span className="frame5-stamp" aria-hidden="true">
+                        {TICKET.stamp.text}
+                      </span>
+                    ) : null}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
       </div>
 
       <button type="button" className="frame5-cta frame5-back" onClick={() => travelTo(0)}>
@@ -755,6 +864,7 @@ export function Frame5() {
               <div className="frame5-dialog-text" ref={noteRef}>
                 <h3 id="frame5-dialog-title">{activeFilm.title}</h3>
                 <p className="frame5-dialog-year">{activeFilm.year}</p>
+                <p className="frame5-dialog-summary">{activeFilm.summary}</p>
                 <div className="frame5-note" id="frame5-film-note">
                   {(longOpen ? activeFilm.long : activeFilm.personal).map((paragraph) => (
                     <p key={paragraph} className="frame5-dialog-body">
