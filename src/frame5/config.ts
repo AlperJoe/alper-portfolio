@@ -2,6 +2,8 @@ const asset = (name: string) => `${import.meta.env.BASE_URL}assets/frame5/${name
 
 export type HobbyIcon = "piano" | "ticket" | "ball" | "mat" | "piece" | "pan";
 
+export type WorkIcon = "remote" | "hybrid" | "onsite";
+
 export type Film = {
   id: string;
   title: string;
@@ -22,6 +24,49 @@ export type Film = {
  * Fractions are of the frame width or height unless a unit is given.
  */
 export const frame5 = {
+  /**
+   * Working with me: one boarding pass across the frame. It answers the
+   * practical questions at a glance, on the same cream paper as the hobby
+   * tickets, with the stub torn on the right and a stamp on it.
+   */
+  work: {
+    title: "Working with me",
+    basedInLabel: "Based in",
+    basedIn: "Breda, Netherlands",
+    workLabel: "Work",
+    arrangements: [
+      { id: "remote", label: "Remote" },
+      { id: "hybrid", label: "Hybrid" },
+      { id: "onsite", label: "On-site" },
+    ] satisfies { id: WorkIcon; label: string }[],
+    openToLabel: "Open to",
+    employment: ["Internship", "Part-time", "Full-time"],
+    focusLabel: "Focus",
+    focus: "Tools programming",
+    alsoLabel: "Also interested in",
+    also: ["AI programming", "Algorithm engineering", "Test automation", "Simulation software"],
+    scope: "Open to roles in these areas, in games and beyond.",
+    languagesLabel: "Languages",
+    languages: ["C++", "C#", "Python"],
+    languagesNote: "Open to other languages and technology stacks.",
+    cvLabel: "Full technical profile in my CV",
+    stamp: "Open to commuting and relocation",
+    paper: "#F3EADB",
+    ink: "#2B211A",
+    /** The band along the top, like the band on each ticket. */
+    band: "#E3A23B",
+    bandHeight: "6.5px",
+    /** Thin lines between the fields. */
+    rule: "rgba(43, 33, 26, 0.16)",
+    /** Muted green on the options, one look for every option that is welcome. */
+    welcome: "#4F7A55",
+    stampColor: "#B23A26",
+    stampTilt: -8,
+    /** Width of the stub, in pixels. */
+    stub: 170,
+    shadow: "drop-shadow(0 12px 18px rgba(0, 0, 0, 0.45)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35))",
+  },
+
   /** Main object for the transition: the row of film covers. */
   mainId: "frame5-main-image",
   /** Blurred colors the transition mixes when it enters or leaves this frame. */
@@ -50,33 +95,27 @@ export const frame5 = {
   grainAlpha: 0.05,
 
   /**
-   * The gold "or" between the endings. On a wide screen it sits on a vertical
-   * line down the middle. On a phone the same word sits on a horizontal line.
-   */
-  or: {
-    text: "or",
-    /** Distance from the top and the bottom of the frame, in pixels. */
-    inset: 96,
-    size: "34px",
-    color: "#EFC785",
-    line: "rgba(239, 199, 133, 0.45)",
-  },
-
-  /**
-   * Two columns at 1440×900: each 584px, left at 72px and right at 784px,
-   * both 104px under the top. The pair is 1296px wide, so centering it
-   * leaves 72px on each side. Narrower screens keep the columns and shrink
-   * them. A short screen lets the frame grow instead of overlapping.
+   * The layout at 1440×900: the pair of columns is 1296px wide, 72px from
+   * each side. The headline and the contact share the top row, the pass
+   * runs across under them, and the films and the hobbies share the last
+   * row, films on the left. A short screen lets the frame grow instead of
+   * overlapping.
    */
   columns: {
-    top: 104,
+    top: 80,
     width: 1296,
-    gap: 128,
-    /** Side margin once the screen is too narrow for the 1296px pair. */
+    /** Space between the films and the hobbies, and between the headline and the contact. */
+    gap: 56,
+    /** Space between the rows. */
+    rowGap: 32,
+    /** Side margin once the screen is too narrow for 1296px. */
     minSide: 24,
+    /** Share of the last row the films take; the hobbies take the rest. */
+    films: 5,
+    hobbies: 8,
   },
 
-  /** Small label above each ending. At least 13px. */
+  /** Small label above the headline. At least 13px. */
   label: {
     size: "13px",
     weight: 600,
@@ -85,7 +124,7 @@ export const frame5 = {
     color: "rgba(242, 238, 230, 0.58)",
   },
 
-  /** Shared headline size for both endings. */
+  /** The headline size. */
   headline: {
     size: "40px",
     line: 1.12,
@@ -173,8 +212,8 @@ export const frame5 = {
         { id: "piece", label: "Board games" },
         { id: "pan", label: "Cooking every day" },
       ] satisfies { id: HobbyIcon; label: string; detail?: string }[],
-      /** Instrument Serif italic, gold. */
-      headingSize: "36px",
+      /** Instrument Serif italic, gold. The films heading uses the same size. */
+      headingSize: "32px",
       headingColor: "#EFC785",
       /** Archivo, on its own line under the heading. */
       textSize: "16px",
@@ -182,8 +221,6 @@ export const frame5 = {
       /** Space between the heading and this line, then between the line and the tickets. */
       lineGap: "8px",
       ticketsGap: "18px",
-      /** Clear space between the contact block and this heading, in pixels. */
-      topGap: "40px",
       iconSize: "26px",
       /** Each hobby is a ticket stub, pinned under the contact details. */
       ticket: {
@@ -221,18 +258,12 @@ export const frame5 = {
     },
   },
 
+  /** The short films, in the last row on the left. Each opens the same overlay as before. */
   endingB: {
-    label: "Watch my films",
-    line: "Stay for two unscripted short films I made when I wanted to become a filmmaker.",
-    second:
-      "I made films about the people and relationships that shaped my life. I chose these two because they can be watched without a language barrier.",
-    /** Space between the headline and the second line, in pixels. */
-    secondGap: "14px",
-    secondSize: "25px",
-    secondLine: 1.28,
-    secondColor: "rgba(242, 238, 230, 0.78)",
-    /** Space between the second line and the covers. */
-    lineGap: "34px",
+    heading: "Beyond programming: my short films",
+    intro: "Two unscripted short films. I chose them because they can be watched without a language barrier.",
+    introSize: "15px",
+    introColor: "rgba(242, 238, 230, 0.72)",
     cardGap: "24px",
     cardTextSize: "16px",
     cardTitleSize: "17px",
@@ -349,8 +380,8 @@ export const frame5 = {
   },
 
   /**
-   * Screens narrower than 700px: one column. Let's talk, then a horizontal
-   * "or", then the films one under the other. The frame grows with the content.
+   * Screens narrower than 700px: one column in reading order. The pass
+   * stands upright with its stub at the bottom. The frame grows with the content.
    */
   phone: {
     /** Side margins, in pixels. */

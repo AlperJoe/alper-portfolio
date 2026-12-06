@@ -1,6 +1,6 @@
 /*
   The ending page is the snap target, so it never takes a transform.
-  When the two columns are taller than the screen, the page grows and the
+  When the content is taller than the screen, the page grows and the
   document scrolls. Nothing inside is clipped.
 */
 .page-frame:has(.frame5) {
@@ -69,74 +69,57 @@
   pointer-events: none;
 }
 
-/* Two columns. At 1440 the pair is 1296px, so each column is 584px and the sides are 72px. */
+/*
+  At 1440 the content is 1296px wide, 72px from each side. The headline and
+  the contact share the top row, the pass runs across, and the films (left)
+  and the hobbies (right) share the last row.
+*/
 
 .frame5-content {
   position: relative;
   z-index: 3;
   display: grid;
   flex: 1 0 auto;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, var(--f5-films-share)) minmax(0, var(--f5-hobbies-share));
+  grid-template-areas:
+    "top top"
+    "pass pass"
+    "films hobbies";
   column-gap: var(--f5-columns-gap);
+  row-gap: var(--f5-row-gap);
   align-items: start;
   width: min(var(--f5-columns-width), calc(100% - 2 * var(--f5-columns-side)));
   margin: var(--f5-columns-top) auto 0;
-  padding-bottom: calc(var(--f5-or-inset));
+  padding-bottom: calc(var(--f5-back-clearance) + 10px);
 }
 
-.frame5-ending-a {
-  grid-column: 1;
+.frame5-top {
+  grid-area: top;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--f5-columns-gap);
   min-width: 0;
 }
 
-.frame5-ending-b {
-  grid-column: 2;
+.frame5-talk {
+  flex: 1 1 auto;
+  max-width: 640px;
   min-width: 0;
 }
 
-/* "or" on the center line, from 96px under the top to 96px above the bottom. */
-
-.frame5-or {
-  position: absolute;
-  left: 50%;
-  top: calc(var(--f5-or-inset) - var(--f5-columns-top));
-  bottom: var(--f5-or-inset);
-  z-index: 4;
-  width: 0;
-  pointer-events: none;
+.frame5-pass {
+  grid-area: pass;
+  min-width: 0;
 }
 
-.frame5-or::before,
-.frame5-or::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  width: 1px;
+.frame5-films {
+  grid-area: films;
+  min-width: 0;
 }
 
-.frame5-or::before {
-  top: 0;
-  height: 64px;
-  background: linear-gradient(transparent, var(--f5-or-line));
-}
-
-.frame5-or::after {
-  top: 120px;
-  bottom: 0;
-  background: linear-gradient(var(--f5-or-line), transparent 80%);
-}
-
-.frame5-or span {
-  position: absolute;
-  left: 0;
-  top: 70px;
-  transform: translateX(-50%);
-  font-family: var(--font-frame5), "Instrument Serif", serif;
-  font-style: italic;
-  font-weight: 400;
-  font-size: var(--f5-or-size);
-  line-height: 1;
-  color: var(--f5-or-color);
+.frame5-hobbies {
+  grid-area: hobbies;
 }
 
 .frame5-label {
@@ -160,24 +143,13 @@
   text-wrap: balance;
 }
 
-.frame5-second {
-  margin: var(--f5-second-gap) 0 0;
-  font-family: var(--font-frame5), serif;
-  font-style: italic;
-  font-weight: 400;
-  font-size: var(--f5-second-size);
-  line-height: var(--f5-second-line);
-  color: var(--f5-second-color);
-  text-wrap: balance;
-}
-
 /* Let's talk: the print and the contact lines. */
 
 .frame5-contact {
   display: flex;
+  flex: none;
   flex-direction: row;
   align-items: center;
-  margin-top: var(--f5-a-gap);
   gap: var(--f5-photo-gap);
 }
 
@@ -427,14 +399,14 @@
   transform: translateY(-2px);
 }
 
-/* Conversation starters, under the contact details. */
+/* Conversation starters, in the last row on the right. */
 
 .frame5-hobbies {
   display: flex;
   flex-direction: column;
   align-items: stretch;
   width: 100%;
-  margin-top: var(--f5-hobby-gap);
+  min-width: 0;
 }
 
 .frame5-hobby-head {
@@ -586,6 +558,235 @@
   transform: rotate(var(--f5-stamp-tilt));
 }
 
+/*
+  Working with me: one boarding pass on the ticket paper. A band along the
+  top, the fields read left to right, a perforation, and the stub torn on
+  the right with its stamp.
+*/
+
+.frame5-pass-paper {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--f5-pass-stub);
+  background:
+    linear-gradient(var(--f5-pass-band) 0 var(--f5-pass-band-h), transparent var(--f5-pass-band-h)),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.35), rgba(160, 120, 70, 0.08)),
+    var(--f5-pass-paper);
+  color: var(--f5-pass-ink);
+  filter: var(--f5-pass-shadow);
+  -webkit-mask-image: radial-gradient(
+    circle at 100% 50%,
+    transparent var(--f5-ticket-tear-r),
+    #000 calc(var(--f5-ticket-tear-r) + 0.5px)
+  );
+  mask-image: radial-gradient(
+    circle at 100% 50%,
+    transparent var(--f5-ticket-tear-r),
+    #000 calc(var(--f5-ticket-tear-r) + 0.5px)
+  );
+  -webkit-mask-size: 100% var(--f5-ticket-tear-step);
+  mask-size: 100% var(--f5-ticket-tear-step);
+  -webkit-mask-repeat: no-repeat round;
+  mask-repeat: no-repeat round;
+}
+
+.frame5-pass-body {
+  min-width: 0;
+  padding: calc(var(--f5-pass-band-h) + 14px) 28px 22px;
+}
+
+.frame5-pass-title {
+  margin: 0 0 14px;
+  font-family: var(--font-frame5), "Instrument Serif", serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 30px;
+  line-height: 1.05;
+  color: var(--f5-pass-ink);
+}
+
+.frame5-pass-fields {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 0.85fr) minmax(0, 0.78fr) minmax(0, 0.78fr)
+    minmax(0, 2.2fr) minmax(0, 1.25fr);
+}
+
+.frame5-pass-field {
+  min-width: 0;
+  padding: 2px 22px 0;
+  border-left: 1px solid var(--f5-pass-rule);
+}
+
+.frame5-pass-field:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.frame5-pass-field:last-child {
+  padding-right: 4px;
+}
+
+.frame5-pass-label {
+  margin: 0 0 8px;
+  font-family: var(--font-text), sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1.1;
+  text-transform: uppercase;
+  color: rgba(43, 33, 26, 0.6);
+}
+
+.frame5-pass-label.is-also {
+  margin-top: 14px;
+}
+
+.frame5-pass-value {
+  margin: 0;
+  font-family: var(--font-frame5), "Instrument Serif", serif;
+  font-size: 25px;
+  line-height: 1.1;
+  color: var(--f5-pass-ink);
+  text-wrap: balance;
+}
+
+.frame5-pass-focus {
+  margin: 0;
+  font-family: var(--font-text), sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  color: var(--f5-pass-ink);
+}
+
+/* Every welcome option has the same look: a muted green edge on the paper. */
+.frame5-pass-options {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.frame5-pass-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 9px;
+  border: 1px solid color-mix(in srgb, var(--f5-pass-welcome) 55%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--f5-pass-welcome) 9%, transparent);
+  font-family: var(--font-text), sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--f5-pass-ink);
+  white-space: nowrap;
+}
+
+.frame5-pass-option .frame5-icon {
+  width: 16px;
+  height: 16px;
+  stroke: var(--f5-pass-welcome);
+  stroke-width: 1.7;
+}
+
+.frame5-pass-also {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 14px;
+  row-gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-text), sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.frame5-pass-also li {
+  position: relative;
+  padding-left: 12px;
+}
+
+.frame5-pass-also li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(43, 33, 26, 0.45);
+}
+
+.frame5-pass-note {
+  margin: 12px 0 0;
+  font-family: var(--font-text), sans-serif;
+  font-size: 13px;
+  line-height: 1.4;
+  color: rgba(43, 33, 26, 0.75);
+  text-wrap: pretty;
+}
+
+.frame5-pass-cv {
+  display: inline-block;
+  margin-top: 10px;
+  font-family: var(--font-frame5), "Instrument Serif", serif;
+  font-style: italic;
+  font-size: 17px;
+  line-height: 1.25;
+  color: var(--f5-pass-ink);
+  text-decoration: underline;
+  text-decoration-color: rgba(43, 33, 26, 0.3);
+  text-underline-offset: 3px;
+  text-wrap: balance;
+}
+
+.frame5-pass-cv:hover,
+.frame5-pass-cv:focus-visible {
+  text-decoration-color: currentColor;
+}
+
+.frame5 .frame5-pass-cv:focus-visible {
+  outline-color: var(--f5-pass-ink);
+}
+
+/* The stub, behind a perforation, with the stamp on it. */
+.frame5-pass-stub {
+  display: grid;
+  place-items: center;
+  padding: calc(var(--f5-pass-band-h) + 14px) 22px 18px 16px;
+  border-left: 2px dashed rgba(43, 33, 26, 0.28);
+}
+
+.frame5-pass-stamp {
+  max-width: 132px;
+  margin: 0;
+  padding: 9px 10px;
+  border: 1.5px solid var(--f5-pass-stamp);
+  border-radius: 4px;
+  box-shadow:
+    inset 0 0 0 2px var(--f5-pass-paper),
+    inset 0 0 0 3px var(--f5-pass-stamp);
+  color: var(--f5-pass-stamp);
+  font-family: var(--font-text), sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  text-align: center;
+  text-transform: uppercase;
+  opacity: 0.92;
+  mix-blend-mode: multiply;
+  transform: rotate(var(--f5-pass-stamp-tilt));
+}
+
 .frame5 a:focus-visible,
 .frame5 button:focus-visible,
 .frame5-cover:focus-visible {
@@ -593,7 +794,7 @@
   outline-offset: 3px;
 }
 
-/* Watch my films. The cover row keeps its id for the Words transition. */
+/* The short films: two covers side by side, each opening the film overlay. */
 
 .frame5-covers,
 .frame5-film-texts {
@@ -602,8 +803,14 @@
   column-gap: var(--f5-card-gap);
 }
 
-.frame5-covers {
-  margin-top: var(--f5-b-gap);
+.frame5-films-intro {
+  margin: 0;
+  max-width: 46ch;
+  font-family: var(--font-text), sans-serif;
+  font-size: var(--f5-intro-size);
+  line-height: 1.45;
+  color: var(--f5-intro-color);
+  text-wrap: pretty;
 }
 
 .frame5-cover {
@@ -716,9 +923,9 @@
   cursor: pointer;
 }
 
-.frame5-film-title,
-.frame5-film-summary {
+.frame5-film-title {
   margin: 0;
+  text-wrap: balance;
 }
 
 .frame5-film-title {
@@ -731,11 +938,6 @@
   margin-left: var(--f5-year-gap);
   font-size: var(--f5-card-size);
   font-weight: 400;
-  color: var(--f5-card-color);
-}
-
-.frame5-film-summary {
-  margin-top: 6px;
   color: var(--f5-card-color);
 }
 
@@ -848,6 +1050,17 @@
   color: var(--f5-white-55);
 }
 
+.frame5-dialog-summary {
+  max-width: 34em;
+  margin: 14px 0 0;
+  font-family: var(--font-frame5), "Instrument Serif", serif;
+  font-style: italic;
+  font-size: 19px;
+  line-height: 1.35;
+  color: rgba(242, 238, 230, 0.82);
+  text-wrap: pretty;
+}
+
 .frame5-dialog-body {
   margin: 14px 0 0;
   font-size: var(--f5-ov-body);
@@ -903,9 +1116,50 @@
   }
 }
 
+/* Narrower screens: the pass fields fold into two rows, and the headline sits over the contact. */
+@media (max-width: 1179.98px) {
+  .frame5-top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 28px;
+  }
+
+  .frame5-pass-fields {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: 18px;
+  }
+
+  .frame5-pass-field.is-focus {
+    grid-column: span 2;
+  }
+
+  .frame5-pass-field.is-focus,
+  .frame5-pass-field.is-lang {
+    padding-top: 18px;
+    border-top: 1px solid var(--f5-pass-rule);
+  }
+
+  .frame5-pass-field.is-focus {
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+
+/* The films and the hobbies one under the other. */
+@media (max-width: 999.98px) {
+  .frame5-content {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "top"
+      "pass"
+      "films"
+      "hobbies";
+  }
+}
+
 /*
-  Phones: one column. Let's talk, then a horizontal "or", then each film
-  with its description, then the way back. The frame grows with the content.
+  Phones: one column in reading order. The pass stands upright, its fields
+  one under the other and its stub at the bottom. The frame grows with the content.
 */
 @media (max-width: 699.98px) {
   .frame5 {
@@ -915,16 +1169,10 @@
   }
 
   .frame5-content {
-    display: flex;
-    flex-direction: column;
     width: auto;
     margin: 0;
     padding-bottom: 0;
-  }
-
-  .frame5-ending-a,
-  .frame5-ending-b {
-    grid-column: auto;
+    row-gap: 40px;
   }
 
   .frame5-contact {
@@ -943,10 +1191,6 @@
     row-gap: 4px;
   }
 
-  .frame5-hobbies {
-    margin-top: 36px;
-  }
-
   .frame5-tickets {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -955,53 +1199,65 @@
     font-size: var(--f5-phone-ticket);
   }
 
-  .frame5-or {
-    position: relative;
-    left: auto;
-    top: auto;
-    bottom: auto;
-    display: flex;
-    align-items: center;
-    width: 100%;
-    height: auto;
-    margin: 40px 0;
+  .frame5-pass-paper {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .frame5-or::before,
-  .frame5-or::after {
-    position: relative;
-    top: auto;
-    bottom: auto;
-    flex: 1 1 auto;
-    width: auto;
-    height: 1px;
+  .frame5-pass-body {
+    padding: calc(var(--f5-pass-band-h) + 14px) 26px 18px 20px;
   }
 
-  .frame5-or::before {
-    background: linear-gradient(to right, transparent, var(--f5-or-line));
+  .frame5-pass-fields {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0;
   }
 
-  .frame5-or::after {
-    background: linear-gradient(to right, var(--f5-or-line), transparent);
+  .frame5-pass-field,
+  .frame5-pass-field.is-focus,
+  .frame5-pass-field.is-lang {
+    grid-column: auto;
+    padding: 14px 0;
+    border-left: 0;
+    border-top: 1px solid var(--f5-pass-rule);
   }
 
-  .frame5-or span {
-    position: relative;
-    left: auto;
-    top: auto;
-    flex: none;
-    padding: 0 14px;
-    transform: none;
+  .frame5-pass-field:first-child {
+    padding-top: 0;
+    border-top: 0;
   }
 
-  .frame5-ending-b {
-    display: flex;
-    flex-direction: column;
+  .frame5-pass-options {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .frame5-pass-stub {
+    padding: 18px 26px 20px 20px;
+    border-left: 0;
+    border-top: 2px dashed rgba(43, 33, 26, 0.28);
+  }
+
+  .frame5-pass-stamp {
+    max-width: none;
+  }
+
+  .frame5-covers {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0;
   }
 
   .frame5-covers,
   .frame5-film-texts {
     display: contents;
+  }
+
+  .frame5-films {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .frame5-films .frame5-hobby-head {
+    order: 0;
   }
 
   .frame5-cover:nth-child(1) {
@@ -1014,7 +1270,7 @@
 
   .frame5-cover:nth-child(2) {
     order: 3;
-    margin-top: 28px;
+    margin-top: 24px;
   }
 
   .frame5-film-text:nth-child(2) {
