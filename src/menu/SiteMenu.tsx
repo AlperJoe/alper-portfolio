@@ -7,6 +7,7 @@ import "./SiteMenu.css";
 const menuConfig = {
   /** Each item scrolls to its frame. `phone` items stay on screens narrower than 700px. */
   items: [
+    { label: "Education", frame: "education", phone: false },
     { label: "Pedro!", frame: "frame2", phone: false },
     { label: "PressurePlate", frame: "frame3", phone: false },
     { label: "Contact", frame: "frame5", phone: true },

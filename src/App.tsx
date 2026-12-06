@@ -1,4 +1,5 @@
 import { createRef, useLayoutEffect, useState, type ComponentType, type ReactNode, type RefObject } from "react";
+import { Education } from "./education/Education";
 import { Frame1 } from "./frame1/Frame1";
 import { Frame2 } from "./frame2/Frame2";
 import { Frame3 } from "./frame3/Frame3";
@@ -12,6 +13,7 @@ import "./transitions/pages.css";
 
 const FRAMES: Record<FrameId, ComponentType> = {
   frame1: Frame1,
+  education: Education,
   frame2: Frame2,
   frame3: Frame3,
   frame5: Frame5,

@@ -4,7 +4,7 @@ import type { FrameId } from "../frameOrder";
  * Quotes in the zones between frames.
  *
  * Each entry is keyed by the frame pair it sits between, in frameOrder order:
- * "frame1>frame2" is the zone after Frame 1 and before Frame 2. When
+ * "education>frame2" is the zone after Education and before Frame 2. When
  * Frame 4 exists and is added to frameOrder.ts, add "frame3>frame4" and
  * "frame4>frame5" here. A pair without an entry has no zone between.
  */
@@ -28,7 +28,7 @@ export type Interlude = {
 export type FramePair = `${FrameId}>${FrameId}`;
 
 export const interludes: Partial<Record<FramePair, Interlude>> = {
-  "frame1>frame2": {
+  "education>frame2": {
     lines: [
       { text: "Problems I haven’t solved before make me curious.", focus: "curious" },
       {
