@@ -115,8 +115,8 @@ export const frame1Config = {
     next: "The agents' results will decide which level the tool returns.",
     linkLabel: "Explore the project",
     href: "https://github.com/AlperJoe/Automated-Playtesting-for-Dungeon-Level-Generator",
-    /** Screenshot of Vanguard's level page with the VANGUARD tab open. Until it exists, the window shows a plain stand-in. */
-    shot: "level-vanguard.png",
+    /** Screenshot of Vanguard's level page with the VANGUARD tab open (level 233, from the repo's docs/screenshots). Without the file, the window shows a plain stand-in. */
+    shot: "level-vanguard.webp",
     shotAlt: "Vanguard in the Unity editor: a generated dungeon level with the scout's and the agents' reports",
     standIn: "Screenshot: the level page with the VANGUARD tab",
     /** Vanguard's own colors, from its Theme.cs. */
