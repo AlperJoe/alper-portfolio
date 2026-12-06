@@ -206,9 +206,10 @@ function WorkIconMark({ id }: { id: WorkIcon }) {
 }
 
 /**
- * Working with me as one boarding pass: the fields on the left, read left
- * to right, and the stub on the right with its stamp. Every welcome option
- * has the same look, so none of them reads as the preferred one.
+ * Working with me as one boarding pass: one row per question, the label on
+ * the left and the answer on the right, then a perforation and a narrow
+ * stub. The stamp sits across the perforation. Every welcome option has the
+ * same look, so none of them reads as the preferred one.
  */
 function WorkPass({ cv }: { cv: string }) {
   return (
@@ -218,58 +219,71 @@ function WorkPass({ cv }: { cv: string }) {
           <h3 id="frame5-pass-title" className="frame5-pass-title">
             {W.title}
           </h3>
-          <div className="frame5-pass-fields">
-            <div className="frame5-pass-field is-based">
-              <p className="frame5-pass-label">{W.basedInLabel}</p>
-              <p className="frame5-pass-value">{W.basedIn}</p>
+          <dl className="frame5-pass-rows">
+            <div className="frame5-pass-row">
+              <dt>{W.basedInLabel}</dt>
+              <dd>
+                <span className="frame5-pass-value">{W.basedIn}</span>
+              </dd>
             </div>
-            <div className="frame5-pass-field is-work">
-              <p className="frame5-pass-label">{W.workLabel}</p>
-              <ul className="frame5-pass-options">
-                {W.arrangements.map((item) => (
-                  <li key={item.id} className="frame5-pass-option">
-                    <WorkIconMark id={item.id} />
-                    {item.label}
-                  </li>
-                ))}
-              </ul>
+            <div className="frame5-pass-row">
+              <dt>{W.workLabel}</dt>
+              <dd>
+                <ul className="frame5-pass-options">
+                  {W.arrangements.map((item) => (
+                    <li key={item.id} className="frame5-pass-option">
+                      <WorkIconMark id={item.id} />
+                      {item.label}
+                    </li>
+                  ))}
+                </ul>
+              </dd>
             </div>
-            <div className="frame5-pass-field is-open">
-              <p className="frame5-pass-label">{W.openToLabel}</p>
-              <ul className="frame5-pass-options">
-                {W.employment.map((item) => (
-                  <li key={item} className="frame5-pass-option">
-                    {item}
-                  </li>
-                ))}
-              </ul>
+            <div className="frame5-pass-row">
+              <dt>{W.openToLabel}</dt>
+              <dd>
+                <ul className="frame5-pass-options">
+                  {W.employment.map((item) => (
+                    <li key={item} className="frame5-pass-option">
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </dd>
             </div>
-            <div className="frame5-pass-field is-focus">
-              <p className="frame5-pass-label">{W.focusLabel}</p>
-              <p className="frame5-pass-focus">{W.focus}</p>
-              <p className="frame5-pass-label is-also">{W.alsoLabel}</p>
-              <ul className="frame5-pass-also">
-                {W.also.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-              <p className="frame5-pass-note">{W.scope}</p>
+            <div className="frame5-pass-row">
+              <dt>{W.focusLabel}</dt>
+              <dd>
+                <span className="frame5-pass-focus">{W.focus}</span>
+                <div className="frame5-pass-also">
+                  <span className="frame5-pass-also-label">{W.alsoLabel}</span>
+                  <ul>
+                    {W.also.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+                <p className="frame5-pass-note">{W.scope}</p>
+              </dd>
             </div>
-            <div className="frame5-pass-field is-lang">
-              <p className="frame5-pass-label">{W.languagesLabel}</p>
-              <p className="frame5-pass-value">{W.languages.join(" / ")}</p>
-              <p className="frame5-pass-note">{W.languagesNote}</p>
-              <a className="frame5-pass-cv" href={cv} target="_blank" rel="noopener noreferrer">
-                {W.cvLabel}
-                {"\u00a0"}
-                <span aria-hidden="true">↗</span>
-              </a>
+            <div className="frame5-pass-row">
+              <dt>{W.languagesLabel}</dt>
+              <dd>
+                <span className="frame5-pass-value">{W.languages.join(" / ")}</span>
+                <p className="frame5-pass-note">
+                  {W.languagesNote}{" "}
+                  <a className="frame5-pass-cv" href={cv} target="_blank" rel="noopener noreferrer">
+                    {W.cvLabel}
+                    {"\u00a0"}
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                </p>
+              </dd>
             </div>
-          </div>
+          </dl>
         </div>
-        <div className="frame5-pass-stub">
-          <p className="frame5-pass-stamp">{W.stamp}</p>
-        </div>
+        <div className="frame5-pass-stub" aria-hidden="true" />
+        <p className="frame5-pass-stamp">{W.stamp}</p>
       </div>
     </section>
   );
@@ -356,11 +370,11 @@ function WarningMark() {
 }
 
 /** The content warning, shown once: centered on the darkened cover of the film it belongs to. */
-function CoverWarning({ text }: { text: string }) {
+/** On the small cover, only the mark on the darkened image. The sentence sits beside the cover, shown once. */
+function CoverWarning() {
   return (
     <span className="frame5-cover-warning" aria-hidden="true">
       <WarningMark />
-      <span className="frame5-cover-warning-text">{text}</span>
     </span>
   );
 }
@@ -540,8 +554,7 @@ export function Frame5() {
     "--f5-columns-width": `${frame5.columns.width}px`,
     "--f5-columns-gap": `${frame5.columns.gap}px`,
     "--f5-row-gap": `${frame5.columns.rowGap}px`,
-    "--f5-films-share": `${frame5.columns.films}fr`,
-    "--f5-hobbies-share": `${frame5.columns.hobbies}fr`,
+    "--f5-thumb-w": `${B.thumbWidth}px`,
     "--f5-intro-size": B.introSize,
     "--f5-intro-color": B.introColor,
     "--f5-pass-paper": W.paper,
@@ -659,7 +672,7 @@ export function Frame5() {
       <div className="frame5-tint depth-back" aria-hidden="true" />
 
       <div className="frame5-content">
-        <div className="frame5-top">
+        <div className="frame5-side frame5-side-work">
           <header className="frame5-talk">
             <p className="frame5-label">{A.label}</p>
             <h2 className="frame5-line">{A.line}</h2>
@@ -729,96 +742,96 @@ export function Frame5() {
               </li>
             </ul>
           </div>
+          <WorkPass cv={A.cv} />
         </div>
 
-        <WorkPass cv={A.cv} />
+        <div className="frame5-divider" aria-hidden="true" />
 
-        <section className="frame5-films" aria-labelledby="frame5-films-heading">
-          <div className="frame5-hobby-head">
-            <h3 id="frame5-films-heading" className="frame5-hobby-heading">
+        <div className="frame5-side frame5-side-life">
+          <section className="frame5-hobbies" aria-labelledby="frame5-hobbies-heading">
+            <header className="frame5-talk">
+              <h2 id="frame5-hobbies-heading" className="frame5-label">
+                {A.hobbies.heading}
+              </h2>
+              <p className="frame5-line">{A.hobbies.line}</p>
+            </header>
+            <ul className="frame5-tickets">
+              {A.hobbies.items.map((item) => {
+                const ticketStyle = { "--f5-ticket-band": TICKET.look[item.id].band } as CSSProperties;
+                const stamped = TICKET.stamp.on === item.id;
+                return (
+                  <li
+                    key={item.id}
+                    className={stamped ? "frame5-ticket is-stamped" : "frame5-ticket"}
+                    style={ticketStyle}
+                  >
+                    <div className="frame5-ticket-paper">
+                      <HobbyIcon id={item.id} />
+                      <span className="frame5-ticket-copy">
+                        <span className="frame5-ticket-label">{item.label}</span>
+                        {item.detail ? <span className="frame5-ticket-detail">{item.detail}</span> : null}
+                      </span>
+                      {stamped ? (
+                        <span className="frame5-stamp" aria-hidden="true">
+                          {TICKET.stamp.text}
+                        </span>
+                      ) : null}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+
+          <section className="frame5-films" aria-labelledby="frame5-films-heading">
+            <h3 id="frame5-films-heading" className="frame5-films-heading">
               {B.heading}
             </h3>
             <p className="frame5-films-intro">{B.intro}</p>
-          </div>
-          <div className="frame5-covers" id={frame5.mainId}>
-            {B.films.map((film) => (
-              <button
-                key={film.id}
-                ref={(node) => {
-                  coverRefs.current[film.id] = node;
-                }}
-                type="button"
-                className={[
-                  "frame5-cover",
-                  film.warning ? "is-warned" : "",
-                  hot === film.id ? "is-hot" : "",
-                ].filter(Boolean).join(" ")}
-                aria-label={
-                  film.warning
-                    ? `Play ${film.title} (${film.year}). ${film.warning}`
-                    : `Play ${film.title} (${film.year})`
-                }
-                aria-haspopup="dialog"
-                onClick={(event) => openFilm(film, event.currentTarget)}
-                onPointerEnter={() => setHot(film.id)}
-                onPointerLeave={() => setHot(null)}
-              >
-                <img src={B.cover(film.videoId)} alt="" draggable={false} />
-                {film.warning ? <CoverWarning text={film.warning} /> : <PlayMark />}
-              </button>
-            ))}
-          </div>
-          <div className="frame5-film-texts">
-            {B.films.map((film) => (
-              <div
-                key={film.id}
-                className="frame5-film-text"
-                onClick={() => openFilm(film, coverRefs.current[film.id] ?? null)}
-                onPointerEnter={() => setHot(film.id)}
-                onPointerLeave={() => setHot(null)}
-              >
-                <p className="frame5-film-title">
-                  {film.title} <span className="frame5-film-year">{film.year}</span>
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="frame5-hobbies" aria-labelledby="frame5-hobbies-heading">
-          <div className="frame5-hobby-head">
-            <h3 id="frame5-hobbies-heading" className="frame5-hobby-heading">
-              {A.hobbies.heading}
-            </h3>
-            <p className="frame5-hobby-line">{A.hobbies.line}</p>
-          </div>
-          <ul className="frame5-tickets">
-            {A.hobbies.items.map((item) => {
-              const ticketStyle = { "--f5-ticket-band": TICKET.look[item.id].band } as CSSProperties;
-              const stamped = TICKET.stamp.on === item.id;
-              return (
+            <ul className="frame5-reel" id={frame5.mainId}>
+              {B.films.map((film) => (
                 <li
-                  key={item.id}
-                  className={stamped ? "frame5-ticket is-stamped" : "frame5-ticket"}
-                  style={ticketStyle}
+                  key={film.id}
+                  className={hot === film.id ? "frame5-reel-item is-hot" : "frame5-reel-item"}
+                  onPointerEnter={() => setHot(film.id)}
+                  onPointerLeave={() => setHot(null)}
                 >
-                  <div className="frame5-ticket-paper">
-                    <HobbyIcon id={item.id} />
-                    <span className="frame5-ticket-copy">
-                      <span className="frame5-ticket-label">{item.label}</span>
-                      {item.detail ? <span className="frame5-ticket-detail">{item.detail}</span> : null}
-                    </span>
-                    {stamped ? (
-                      <span className="frame5-stamp" aria-hidden="true">
-                        {TICKET.stamp.text}
-                      </span>
+                  <button
+                    ref={(node) => {
+                      coverRefs.current[film.id] = node;
+                    }}
+                    type="button"
+                    className={["frame5-cover", film.warning ? "is-warned" : "", hot === film.id ? "is-hot" : ""]
+                      .filter(Boolean)
+                      .join(" ")}
+                    aria-label={
+                      film.warning
+                        ? `Play ${film.title} (${film.year}). ${film.warning}`
+                        : `Play ${film.title} (${film.year})`
+                    }
+                    aria-haspopup="dialog"
+                    onClick={(event) => openFilm(film, event.currentTarget)}
+                  >
+                    <img src={B.cover(film.videoId)} alt="" draggable={false} />
+                    {film.warning ? <CoverWarning /> : <PlayMark />}
+                  </button>
+                  <div
+                    className="frame5-film-text"
+                    onClick={() => openFilm(film, coverRefs.current[film.id] ?? null)}
+                  >
+                    <p className="frame5-film-title">{film.title}</p>
+                    <p className="frame5-film-year">{film.year}</p>
+                    {film.warning ? (
+                      <p className="frame5-film-warning" aria-hidden="true">
+                        {film.warning}
+                      </p>
                     ) : null}
                   </div>
                 </li>
-              );
-            })}
-          </ul>
-        </section>
+              ))}
+            </ul>
+          </section>
+        </div>
       </div>
 
       <button type="button" className="frame5-cta frame5-back" onClick={() => travelTo(0)}>
