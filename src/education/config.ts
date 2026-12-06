@@ -24,10 +24,22 @@ export const educationConfig = {
      * their half, so the two trees on the inner edges meet in the middle.
      */
     sceneHeight: 680,
+    /**
+     * How far each photo sits below the bottom of its box, in pixels. The
+     * Bilkent photo goes lower, so its branches meet the BUas tree at the
+     * same height and the BUas spire stays under the research link.
+     */
+    buasDrop: 114,
+    bilkentDrop: 168,
     /** Width of each card's text column. */
     copyWidth: 440,
-    /** School marks above the titles, in pixels. */
-    crest: 54,
+    /**
+     * School marks above the titles, in pixels. The BUas mark is a light
+     * two-line wordmark and the Bilkent mark a seal with bold type, so the
+     * BUas one is set taller to look the same size.
+     */
+    crestBuas: 62,
+    crestBilkent: 50,
     /** No text on this frame goes below this size, in pixels. */
     minText: 13,
     stackBelow: 1000,
@@ -113,11 +125,11 @@ export const educationConfig = {
     areas: ["Game AI", "Procedural generation", "Automated playtesting"],
     invite: "Explore my research",
     /**
-     * First and second supervisor, as one small line under the research link.
+     * First and second supervisor, as a line in the research panel's footer.
      * The line stays hidden until both names are filled in.
      */
     supervisorsLabel: "Supervisors",
-    supervisors: [] as string[],
+    supervisors: ["Rik Leenknegt", "Thomas Buijtenweg"] as string[],
   },
   bilkent: {
     title: "BSc Computer Engineering",

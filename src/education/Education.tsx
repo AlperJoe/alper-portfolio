@@ -67,6 +67,7 @@ function Path() {
 
 function ResearchPlan() {
   const plan = educationConfig.researchPlan;
+  const supervisors = educationConfig.buas.supervisors;
   return (
     <article className="research-plan">
       <h2 id="research-plan-title">{plan.title}</h2>
@@ -83,7 +84,15 @@ function ResearchPlan() {
           </li>
         ))}
       </ol>
-      <p className="research-footer">{plan.footer}</p>
+      <p className="research-footer">
+        {plan.footer}
+        {supervisors.length >= 2 ? (
+          <>
+            <br />
+            {educationConfig.buas.supervisorsLabel}: {supervisors.join(", ")}
+          </>
+        ) : null}
+      </p>
     </article>
   );
 }
@@ -233,7 +242,10 @@ export function Education() {
     "--card-w": String(stage.cardWidth),
     "--scene-h": String(stage.sceneHeight),
     "--copy-w": String(stage.copyWidth),
-    "--crest": String(stage.crest),
+    "--crest-buas": String(stage.crestBuas),
+    "--crest-bilkent": String(stage.crestBilkent),
+    "--drop-buas": String(stage.buasDrop),
+    "--drop-bilkent": String(stage.bilkentDrop),
     "--research-time": `${panel.duration}s`,
     "--research-dim": String(panel.dim),
     "--research-blur": `${panel.blur}px`,
@@ -284,11 +296,6 @@ export function Education() {
             <button type="button" className="research-open" onClick={(event) => openResearch(event.currentTarget)}>
               {buas.invite} <span aria-hidden="true">→</span>
             </button>
-            {buas.supervisors.length >= 2 ? (
-              <p className="supervisors">
-                {buas.supervisorsLabel}: {buas.supervisors.join(", ")}
-              </p>
-            ) : null}
           </div>
         </section>
 
