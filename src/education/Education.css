@@ -342,10 +342,10 @@
   background: #ed7624;
 }
 
-/* The areas on the left, and the research progress at the inner end of the same rows. */
+/* The areas on the left, and the research progress right under Explore my research. */
 .edu .body-row {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: calc(24px * var(--k));
 }
@@ -354,17 +354,29 @@
   display: grid;
   justify-items: end;
   gap: calc(9px * var(--k));
+  margin: calc(2px * var(--k)) 0 0;
+  padding: calc(6px * var(--k)) 0 calc(4px * var(--k)) calc(12px * var(--k));
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
+  cursor: pointer;
+  pointer-events: auto;
 }
 
-.edu .progress-label {
-  font-family: var(--font-text), sans-serif;
-  font-weight: 700;
-  font-size: max(var(--min-text), calc(13px * var(--k)));
-  line-height: 1;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: rgba(242, 238, 230, 0.62);
+.edu .progress:hover .progress-text,
+.edu .progress:focus-visible .progress-text {
+  color: var(--gold);
+}
+
+.edu .progress:focus-visible {
+  outline: 2px solid var(--focus, #f2eee6);
+  outline-offset: 3px;
+}
+
+.edu .progress:focus:not(:focus-visible) {
+  outline: none;
 }
 
 .edu .progress-bar {
