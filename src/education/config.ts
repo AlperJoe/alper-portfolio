@@ -39,7 +39,7 @@ export const educationConfig = {
      * tree tops at the same height so they meet in the middle.
      */
     shiftBuas: 150,
-    shiftBilkent: 100,
+    shiftBilkent: 236,
     /** Width of each card's text column. Wide enough for each course name and its code on one line. */
     copyWidth: 560,
     /**

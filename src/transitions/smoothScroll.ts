@@ -1,4 +1,4 @@
-import Lenis from "lenis";
+import Lenis, { type VirtualScrollData } from "lenis";
 import "lenis/dist/lenis.css";
 
 /**
@@ -12,6 +12,10 @@ import "lenis/dist/lenis.css";
  * the wheel becomes one smooth movement (Lenis). On other systems the same
  * happens the first time a visitor turns a mouse wheel with steps; trackpads
  * and touch keep the browser's own scrolling and the snapping.
+ *
+ * The wheel still stops at the top of each page, like the snapping on a
+ * Mac: a turn that would carry past the top of a page eases to a stop
+ * there, and the next turn after a short pause goes on.
  */
 
 const SMOOTH_CLASS = "wheel-scroll";
@@ -24,6 +28,13 @@ const settings = {
   line: 33,
   /** Time to travel to a page from the menu, in seconds. */
   travel: 1.1,
+  /**
+   * Wheel turns closer together than this, in milliseconds, count as one
+   * movement. A movement that reaches the top of a page stops there.
+   */
+  pause: 240,
+  /** Pages stop the wheel only on screens at least this wide, as the snapping does. */
+  stopsFrom: 700,
 };
 
 let lenis: Lenis | null = null;
@@ -73,11 +84,47 @@ function overInnerScroller(target: EventTarget | null) {
   return false;
 }
 
+/** The top of each page and the two stops of the Frame 1 opening, in document pixels. */
+function pageStops() {
+  const nodes = document.querySelectorAll<HTMLElement>(".opening-stop, .page-frame");
+  return [...nodes].map((node) => Math.round(node.getBoundingClientRect().top + window.scrollY));
+}
+
+let lastTurn = 0;
+let holding = false;
+
+/** Stops one wheel movement at the next page top it would pass. */
+function stopAtPages(data: VirtualScrollData) {
+  const scroller = lenis;
+  if (!scroller || !data.event.type.includes("wheel") || data.deltaY === 0) return true;
+  if (window.innerWidth < settings.stopsFrom) return true;
+  const now = performance.now();
+  if (now - lastTurn > settings.pause) holding = false;
+  lastTurn = now;
+  // A tiny step keeps the event with Lenis, so the browser does not scroll it either.
+  const still = Math.sign(data.deltaY) * 0.001;
+  if (holding) {
+    data.deltaY = still;
+    return true;
+  }
+  const from = scroller.targetScroll;
+  const to = from + data.deltaY;
+  const stops = pageStops();
+  const passed =
+    data.deltaY > 0
+      ? stops.filter((stop) => stop > from + 1 && stop <= to).sort((a, b) => a - b)[0]
+      : stops.filter((stop) => stop < from - 1 && stop >= to).sort((a, b) => b - a)[0];
+  if (passed === undefined) return true;
+  data.deltaY = passed - from || still;
+  holding = true;
+  return true;
+}
+
 function begin() {
   const root = document.documentElement;
   root.classList.add(SMOOTH_CLASS);
   if (!lenis) {
-    lenis = new Lenis({ autoRaf: true, lerp: settings.lerp, allowNestedScroll: true });
+    lenis = new Lenis({ autoRaf: true, lerp: settings.lerp, allowNestedScroll: true, virtualScroll: stopAtPages });
     if (root.hasAttribute("data-scroll-locked")) lenis.stop();
   }
   return lenis;

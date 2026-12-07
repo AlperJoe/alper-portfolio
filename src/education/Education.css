@@ -665,21 +665,34 @@
   padding: 6px 22px 56px;
 }
 
+/* On phones too, each mark sits low in the outer corner of its photo. */
+.edu[data-stack="1"] .card {
+  display: grid;
+  grid-template-columns: 100%;
+}
+
+.edu[data-stack="1"] .scene {
+  grid-area: 1 / 1;
+}
+
+.edu[data-stack="1"] .card-copy {
+  grid-area: 2 / 1;
+}
+
 .edu[data-stack="1"] .crest {
-  position: static;
-  display: inline-block;
-  margin: -28px 22px 52px;
+  position: relative;
+  bottom: auto;
+  left: auto;
+  right: auto;
+  grid-area: 1 / 1;
+  align-self: end;
+  justify-self: start;
+  margin: 0 22px 18px;
   opacity: 1;
 }
 
 .edu[data-stack="1"] .card-right .crest {
-  float: right;
-}
-
-.edu[data-stack="1"] .card-right::after {
-  content: "";
-  display: block;
-  clear: both;
+  justify-self: end;
 }
 
 .edu[data-stack="1"] .crest img {
