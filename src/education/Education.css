@@ -1,7 +1,8 @@
 /*
   Education. Desktop follows the 1440×900 stage: lengths are the mock's
-  pixels times --k. Each school takes one half, with its campus photo at the
-  bottom. Below 1000px wide (data-stack) the cards sit one under the other
+  pixels times --k. Each school takes one half: its text at the outer edge
+  on top, its campus photo filling the half, and its mark low in the outer
+  corner. Below 1000px wide (data-stack) the cards sit one under the other
   and the page grows.
 */
 .page-frame:has(.edu[data-stack="1"]) {
@@ -69,29 +70,47 @@
   transform: translate3d(calc(var(--card-x) * 1px), 0, 0);
 }
 
-/* Each photo fills its half, so the two trees on the inner edges meet in the middle. */
+/*
+  Each photo fills its half from the top of the frame to the bottom. The
+  dark fade at the top stays behind the text only, and the photo is at
+  full strength from just under the text. Each photo keeps its tree on the
+  inner edge, so the two trees read as two sides of one tree in the middle.
+*/
 .edu .scene {
+  --fade-a: calc((var(--fade-from) - var(--shift, 0)) * 1px * var(--k));
+  --fade-b: calc((var(--fade-to) - var(--shift, 0)) * 1px * var(--k));
   position: absolute;
-  bottom: 0;
+  top: calc(var(--shift, 0) * 1px * var(--k));
   left: 0;
   display: block;
   width: 100%;
-  height: calc(var(--scene-h) * 1px * var(--k));
+  height: 100%;
   max-width: none;
   object-fit: cover;
-  object-position: 50% 100%;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.3) 22%, #000 54%);
-  mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.3) 22%, #000 54%);
-  transform: translateY(calc(var(--drop, 0) * 1px * var(--k)));
+  object-position: var(--scene-x, 50%) 0%;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent var(--fade-a),
+    rgba(0, 0, 0, 0.6) calc((var(--fade-a) + var(--fade-b)) / 2),
+    #000 var(--fade-b)
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent var(--fade-a),
+    rgba(0, 0, 0, 0.6) calc((var(--fade-a) + var(--fade-b)) / 2),
+    #000 var(--fade-b)
+  );
   pointer-events: none;
 }
 
 .edu .card-left .scene {
-  --drop: var(--drop-buas);
+  --scene-x: var(--buas-x);
+  --shift: var(--shift-buas);
 }
 
 .edu .card-right .scene {
-  --drop: var(--drop-bilkent);
+  --scene-x: var(--bilkent-x);
+  --shift: var(--shift-bilkent);
 }
 
 .edu .card-copy {
@@ -103,20 +122,42 @@
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
 }
 
-/*
-  The two text columns sit close to the middle, one on each side of it,
-  both read from the left.
-*/
-.edu .card-copy {
+/* BUas on the left edge, read from the left. Bilkent on the right edge, read from the right. */
+.edu .card-left .card-copy {
+  left: calc(72px * var(--k));
   text-align: left;
 }
 
-.edu .card-left .card-copy {
-  right: calc(var(--copy-gap) * 0.5px * var(--k));
+.edu .card-right .card-copy {
+  right: calc(72px * var(--k));
+  text-align: right;
 }
 
-.edu .card-right .card-copy {
-  left: calc(var(--copy-gap) * 0.5px * var(--k));
+/*
+  The line under the rule: the subtitle, and the action for that school at
+  the other end, so both blocks have the same rows and the same height.
+*/
+.edu .lead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(20px * var(--k));
+  margin: 0 0 calc(18px * var(--k));
+}
+
+.edu .card-right .lead {
+  flex-direction: row-reverse;
+}
+
+.edu .lead .subtitle {
+  margin: 0;
+}
+
+/* The Read more note grows with the stage like the text around it. */
+.edu .lead .why-button {
+  --why-marker-h: max(30px, calc(32px * var(--k)));
+  --why-marker-size: max(16px, calc(17px * var(--k)));
+  --why-marker-icon: max(18px, calc(19px * var(--k)));
 }
 
 .edu .card a,
@@ -155,7 +196,8 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin-top: calc(36px * var(--k));
+  flex: none;
+  margin: 0;
   padding: 0;
   border: 0;
   background: none;
@@ -173,27 +215,33 @@
 
 .edu .courses {
   display: grid;
-  gap: calc(22px * var(--k));
+  gap: calc(16px * var(--k));
   margin: calc(4px * var(--k)) 0 0;
   padding: 0;
   list-style: none;
 }
 
+/* The name, then the code in a narrow column at the outer edge. */
 .edu .course {
-  display: grid;
-  gap: calc(5px * var(--k));
-  justify-items: start;
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: calc(16px * var(--k));
   color: inherit;
   text-decoration: none;
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
 }
 
 .edu .course-code {
+  flex: none;
+  width: calc(66px * var(--k));
   font-family: var(--font-text), sans-serif;
   font-weight: 600;
-  font-size: max(var(--min-text), calc(12px * var(--k)));
+  font-size: max(var(--min-text), calc(13px * var(--k)));
   line-height: 1.2;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
+  text-align: right;
+  white-space: nowrap;
   color: #b9c6ff;
 }
 
@@ -210,26 +258,38 @@
 }
 
 .edu .why-slot {
-  margin-top: calc(30px * var(--k));
+  display: inline-flex;
+  flex: none;
 }
 
-/* School marks above the titles, in one light color. */
-/* Both marks sit on the same baseline in a box as tall as the taller one, so the two titles line up. */
+/*
+  School marks, large, in one light color, low in each outer corner on
+  the photo, like the mark on a postcard.
+*/
 .edu .crest {
-  display: inline-flex;
-  align-items: flex-end;
-  height: calc(max(var(--crest-buas), var(--crest-bilkent)) * 1px * var(--k));
-  margin: 0 0 calc(22px * var(--k));
+  position: absolute;
+  z-index: 2;
+  bottom: calc(var(--crest-bottom) * 1px * var(--k));
+  display: block;
   line-height: 0;
-  vertical-align: top;
+  opacity: var(--card-o);
+  pointer-events: auto;
+}
+
+.edu .card-left .crest {
+  left: calc(72px * var(--k));
+}
+
+.edu .card-right .crest {
+  right: calc(72px * var(--k));
 }
 
 .edu .crest img {
   display: block;
   width: auto;
   height: calc(var(--crest-h) * 1px * var(--k));
-  max-width: calc(320px * var(--k));
-  filter: brightness(0) invert(93%) drop-shadow(0 2px 8px rgba(0, 0, 0, 0.85));
+  max-width: calc(420px * var(--k));
+  filter: brightness(0) invert(93%) drop-shadow(0 2px 10px rgba(0, 0, 0, 0.9));
 }
 
 .edu .card-left .crest {
@@ -241,7 +301,7 @@
 }
 
 .edu .crest img.is-plain {
-  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.85));
+  filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 24px rgba(0, 0, 0, 0.55));
 }
 
 /* When and where, in one small line under each title. */
@@ -280,6 +340,57 @@
   width: calc(16px * var(--k));
   height: 2px;
   background: #ed7624;
+}
+
+/* The areas on the left, and the research progress at the inner end of the same rows. */
+.edu .body-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(24px * var(--k));
+}
+
+.edu .progress {
+  display: grid;
+  justify-items: end;
+  gap: calc(9px * var(--k));
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
+}
+
+.edu .progress-label {
+  font-family: var(--font-text), sans-serif;
+  font-weight: 700;
+  font-size: max(var(--min-text), calc(13px * var(--k)));
+  line-height: 1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(242, 238, 230, 0.62);
+}
+
+.edu .progress-bar {
+  display: flex;
+  gap: calc(5px * var(--k));
+}
+
+.edu .progress-step {
+  width: calc(22px * var(--k));
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(242, 238, 230, 0.22);
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+}
+
+.edu .progress-step.is-done {
+  background: #ed7624;
+  box-shadow: 0 0 10px rgba(237, 118, 36, 0.45);
+}
+
+.edu .progress-text {
+  font-family: var(--font-text), sans-serif;
+  font-weight: 500;
+  font-size: max(var(--min-text), calc(14px * var(--k)));
+  line-height: 1.2;
+  color: rgba(242, 238, 230, 0.8);
 }
 
 .edu .placeholder {
@@ -520,6 +631,7 @@
 
 .edu[data-stack="1"] .scene {
   position: relative;
+  top: auto;
   right: auto;
   bottom: auto;
   left: auto;
@@ -541,11 +653,24 @@
 }
 
 .edu[data-stack="1"] .crest {
-  height: auto;
+  position: static;
+  display: inline-block;
+  margin: -28px 22px 52px;
+  opacity: 1;
+}
+
+.edu[data-stack="1"] .card-right .crest {
+  float: right;
+}
+
+.edu[data-stack="1"] .card-right::after {
+  content: "";
+  display: block;
+  clear: both;
 }
 
 .edu[data-stack="1"] .crest img {
-  height: 40px;
+  height: 44px;
 }
 
 .edu[data-stack="1"] .title {

@@ -37,6 +37,29 @@ function Areas() {
   );
 }
 
+/** How far the research plan is: one short bar per step, the done ones in BUas orange. */
+function Progress() {
+  const steps = educationConfig.researchPlan.steps;
+  const done = steps.filter((step) => step.done).length;
+  const buas = educationConfig.buas;
+  const text = buas.progressText(done, steps.length);
+  return (
+    <div className="progress" role="img" aria-label={`${buas.progressLabel}: ${text}`}>
+      <span className="progress-label" aria-hidden="true">
+        {buas.progressLabel}
+      </span>
+      <span className="progress-bar" aria-hidden="true">
+        {steps.map((step) => (
+          <span key={step.title} className={step.done ? "progress-step is-done" : "progress-step"} />
+        ))}
+      </span>
+      <span className="progress-text" aria-hidden="true">
+        {text}
+      </span>
+    </div>
+  );
+}
+
 /** Small line under a title: when and where. */
 function Place({ which }: { which: "buas" | "bilkent" }) {
   const place = educationConfig.place[which];
@@ -79,14 +102,15 @@ function ResearchPlan() {
   );
 }
 
+/** One line per course: the name, then its code at the outer edge, like the dashes on the BUas side. */
 function Courses() {
   return (
     <ul className="courses">
       {educationConfig.courses.map((course) => (
         <li key={course.href}>
           <a className="course" href={course.href} target="_blank" rel="noreferrer noopener">
-            <span className="course-code">{course.code}</span>
             <span className="course-name">{course.name}</span>
+            <span className="course-code">{course.code}</span>
           </a>
         </li>
       ))}
@@ -222,13 +246,16 @@ export function Education() {
     "--focus": educationConfig.focus,
     "--min-text": `${stage.minText}px`,
     "--card-w": String(stage.cardWidth),
-    "--scene-h": String(stage.sceneHeight),
+    "--fade-from": String(stage.fadeFrom),
+    "--fade-to": String(stage.fadeTo),
+    "--buas-x": stage.buasX,
+    "--bilkent-x": stage.bilkentX,
+    "--shift-buas": String(stage.shiftBuas),
+    "--shift-bilkent": String(stage.shiftBilkent),
     "--copy-w": String(stage.copyWidth),
-    "--copy-gap": String(stage.copyGap),
     "--crest-buas": String(stage.crestBuas),
     "--crest-bilkent": String(stage.crestBilkent),
-    "--drop-buas": String(stage.buasDrop),
-    "--drop-bilkent": String(stage.bilkentDrop),
+    "--crest-bottom": String(stage.crestBottom),
     "--research-time": `${panel.duration}s`,
     "--research-dim": String(panel.dim),
     "--research-blur": `${panel.blur}px`,
@@ -262,49 +289,56 @@ export function Education() {
         <section className="card card-left" aria-label="Breda University of Applied Sciences">
           <Asset src={educationConfig.assets.buasCampus} alt="Breda University campus" className="scene" />
           <div className="card-copy">
-            <a
-              className="crest"
-              href={educationConfig.links.buas}
-              target="_blank"
-              rel="noreferrer noopener"
-              aria-label="Breda University of Applied Sciences website"
-            >
-              <PlainLogo src={educationConfig.assets.buasLogo} />
-            </a>
             <p className="title">{buas.title}</p>
             <Place which="buas" />
             <div className="rule" />
-            <p className="subtitle">{buas.subtitle}</p>
-            <Areas />
-            <button type="button" className="research-open" onClick={(event) => openResearch(event.currentTarget)}>
-              {buas.invite} <span aria-hidden="true">→</span>
-            </button>
+            <div className="lead">
+              <p className="subtitle">{buas.subtitle}</p>
+              <button type="button" className="research-open" onClick={(event) => openResearch(event.currentTarget)}>
+                {buas.invite} <span aria-hidden="true">→</span>
+              </button>
+            </div>
+            <div className="body-row">
+              <Areas />
+              <Progress />
+            </div>
           </div>
+          <a
+            className="crest"
+            href={educationConfig.links.buas}
+            target="_blank"
+            rel="noreferrer noopener"
+            aria-label="Breda University of Applied Sciences website"
+          >
+            <PlainLogo src={educationConfig.assets.buasLogo} />
+          </a>
         </section>
 
         <section className="card card-right" aria-label="Bilkent University">
           <Asset src={educationConfig.assets.bilkentCampus} alt="Bilkent University campus" className="scene" />
           <div className="card-copy">
-            <a
-              className="crest"
-              href={educationConfig.links.bilkent}
-              target="_blank"
-              rel="noreferrer noopener"
-              aria-label="Bilkent University website"
-            >
-              <PlainLogo src={educationConfig.assets.bilkentLogo} />
-            </a>
             <p className="title">{educationConfig.bilkent.title}</p>
             <Place which="bilkent" />
             <div className="rule" />
-            <p className="subtitle">{educationConfig.bilkentWhy.line}</p>
-            <Courses />
-            <div className="why-slot">
-              <button ref={whyRef} type="button" className="why-button">
-                {educationConfig.bilkentWhy.label}
-              </button>
+            <div className="lead">
+              <p className="subtitle">{educationConfig.bilkentWhy.line}</p>
+              <span className="why-slot">
+                <button ref={whyRef} type="button" className="why-button">
+                  {educationConfig.bilkentWhy.label}
+                </button>
+              </span>
             </div>
+            <Courses />
           </div>
+          <a
+            className="crest"
+            href={educationConfig.links.bilkent}
+            target="_blank"
+            rel="noreferrer noopener"
+            aria-label="Bilkent University website"
+          >
+            <PlainLogo src={educationConfig.assets.bilkentLogo} />
+          </a>
         </section>
       </div>
 

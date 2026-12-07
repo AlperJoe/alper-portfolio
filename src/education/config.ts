@@ -20,28 +20,36 @@ export const educationConfig = {
     /** Each card is half the stage. */
     cardWidth: 720,
     /**
-     * Height of each campus photo at the bottom of its card. The photos fill
-     * their half, so the two trees on the inner edges meet in the middle.
+     * Each campus photo fills its half from top to bottom. The dark fade
+     * runs from `fadeFrom` to `fadeTo` on the 900px stage, under the text,
+     * and the photo is at full strength below it.
      */
-    sceneHeight: 680,
+    fadeFrom: 250,
+    fadeTo: 430,
     /**
-     * How far each photo sits below the bottom of its box, in pixels. The
-     * Bilkent photo goes lower, so its branches meet the BUas tree at the
-     * same height and the BUas spire stays under the research link.
+     * Where each photo is cropped, across. BUas keeps its church on the
+     * left, and both keep their tree on the inner edge, so the two trees
+     * read as two sides of one tree in the middle.
      */
-    buasDrop: 114,
-    bilkentDrop: 168,
-    /** Width of each card's text column. */
-    copyWidth: 440,
-    /** Space between the two text columns, which sit close to the middle. */
-    copyGap: 128,
+    buasX: "30%",
+    bilkentX: "20%",
     /**
-     * School marks above the titles, in pixels. The BUas mark is a light
-     * two-line wordmark and the Bilkent mark a seal with bold type, so the
-     * BUas one is set taller to look the same size.
+     * How far each photo starts below the top of the frame, in stage
+     * pixels. It shows the BUas spire under the text, and it sets the two
+     * tree tops at the same height so they meet in the middle.
      */
-    crestBuas: 62,
-    crestBilkent: 50,
+    shiftBuas: 125,
+    shiftBilkent: 125,
+    /** Width of each card's text column. Wide enough for each course name and its code on one line. */
+    copyWidth: 560,
+    /**
+     * School marks low in each outer corner, in stage pixels. The BUas mark
+     * is a light two-line wordmark and the Bilkent mark a seal with bold
+     * type, so the BUas one is set taller to look the same size.
+     */
+    crestBuas: 88,
+    crestBilkent: 70,
+    crestBottom: 56,
     /** No text on this frame goes below this size, in pixels. */
     minText: 13,
     stackBelow: 1000,
@@ -126,6 +134,12 @@ export const educationConfig = {
     /** The research areas, from the CV, in the same layout as the Bilkent courses. */
     areas: ["Game AI", "Procedural generation", "Automated playtesting"],
     invite: "Explore my research",
+    /**
+     * Small progress mark beside the areas, counted from the steps marked
+     * done in the research plan.
+     */
+    progressLabel: "Research plan",
+    progressText: (done: number, total: number) => `${done} of ${total} steps done`,
     /**
      * First and second supervisor, as a line in the research panel's footer.
      * The line stays hidden until both names are filled in.
