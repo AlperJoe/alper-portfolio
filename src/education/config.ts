@@ -136,8 +136,9 @@ export const educationConfig = {
     areas: ["Game AI", "Procedural generation", "Automated playtesting"],
     invite: "Explore my research",
     /**
-     * Small progress mark right under Explore my research, counted from the
-     * steps marked done in the research plan. It opens the plan too.
+     * Small progress mark beside What I am doing, with Explore my research
+     * under it, counted from the steps marked done in the research plan.
+     * It opens the plan too.
      */
     progressLabel: "Research plan",
     progressText: (done: number, total: number) => `${done} of ${total} steps done`,

@@ -38,8 +38,9 @@ function Areas() {
 }
 
 /**
- * How far the research plan is, right under Explore my research: one short
- * bar per step, the done ones in BUas orange. It opens the plan as well.
+ * How far the research plan is, beside What I am doing, with Explore my
+ * research right under it: one short bar per step, the done ones in BUas
+ * orange. It opens the plan as well.
  */
 function Progress({ onOpen }: { onOpen: (button: HTMLButtonElement) => void }) {
   const steps = educationConfig.researchPlan.steps;
@@ -299,13 +300,13 @@ export function Education() {
             <div className="rule" />
             <div className="lead">
               <p className="subtitle">{buas.subtitle}</p>
-              <button type="button" className="research-open" onClick={(event) => openResearch(event.currentTarget)}>
-                {buas.invite} <span aria-hidden="true">→</span>
-              </button>
+              <Progress onOpen={openResearch} />
             </div>
             <div className="body-row">
               <Areas />
-              <Progress onOpen={openResearch} />
+              <button type="button" className="research-open" onClick={(event) => openResearch(event.currentTarget)}>
+                {buas.invite} <span aria-hidden="true">→</span>
+              </button>
             </div>
           </div>
           <a
