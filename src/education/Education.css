@@ -342,7 +342,7 @@
   background: #ed7624;
 }
 
-/* The areas on the left, and the research progress right under Explore my research. */
+/* The areas on the left, and Explore my research right under the research progress. */
 .edu .body-row {
   display: flex;
   align-items: flex-start;
@@ -352,10 +352,11 @@
 
 .edu .progress {
   display: grid;
+  flex: none;
   justify-items: end;
-  gap: calc(9px * var(--k));
-  margin: calc(2px * var(--k)) 0 0;
-  padding: calc(6px * var(--k)) 0 calc(4px * var(--k)) calc(12px * var(--k));
+  gap: calc(6px * var(--k));
+  margin: calc(-4px * var(--k)) 0;
+  padding: calc(2px * var(--k)) 0 0 calc(12px * var(--k));
   border: 0;
   background: none;
   color: inherit;
