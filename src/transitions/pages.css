@@ -82,6 +82,11 @@
     scroll-snap-align: start;
     scroll-snap-stop: always;
   }
+
+  /* A mouse wheel with steps was used: no snapping, so each step scrolls. See wheelScroll.ts. */
+  html.wheel-scroll {
+    scroll-snap-type: none;
+  }
 }
 
 /* A quote, centered in the zone. Words gather, rest and scatter with the scroll. */

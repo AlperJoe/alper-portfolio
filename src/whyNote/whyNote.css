@@ -107,6 +107,7 @@ button.why-button.why-button:focus:not(:focus-visible) {
 /* The note is a cream paper card. It unfolds from the control and folds shut the same way. */
 .why-layer .why-panel,
 .frame .why-layer .why-panel {
+  scrollbar-color: rgba(43, 33, 26, 0.35) transparent;
   position: absolute;
   box-sizing: border-box;
   width: min(var(--why-max, 460px), calc(100% - 2 * var(--why-edge, 16px)));

@@ -37,31 +37,13 @@ function Areas() {
   );
 }
 
-/** Small line under a title on phones: when and where. The center path carries it on wide screens. */
+/** Small line under a title: when and where. */
 function Place({ which }: { which: "buas" | "bilkent" }) {
   const place = educationConfig.place[which];
   return (
     <p className="place">
       {place.years} · {place.city}
     </p>
-  );
-}
-
-/** Between the two cards: Ankara, then Breda, with the line running up from the older degree to the newer one. */
-function Path() {
-  const { buas, bilkent } = educationConfig.place;
-  return (
-    <ol className="edu-path" aria-label="Where and when">
-      <li className="path-stop path-buas">
-        <span className="path-years">{buas.years}</span>
-        <span className="path-city">{buas.city}</span>
-      </li>
-      <li className="path-line" aria-hidden="true" />
-      <li className="path-stop path-bilkent">
-        <span className="path-years">{bilkent.years}</span>
-        <span className="path-city">{bilkent.city}</span>
-      </li>
-    </ol>
   );
 }
 
@@ -242,6 +224,7 @@ export function Education() {
     "--card-w": String(stage.cardWidth),
     "--scene-h": String(stage.sceneHeight),
     "--copy-w": String(stage.copyWidth),
+    "--copy-gap": String(stage.copyGap),
     "--crest-buas": String(stage.crestBuas),
     "--crest-bilkent": String(stage.crestBilkent),
     "--drop-buas": String(stage.buasDrop),
@@ -298,8 +281,6 @@ export function Education() {
             </button>
           </div>
         </section>
-
-        <Path />
 
         <section className="card card-right" aria-label="Bilkent University">
           <Asset src={educationConfig.assets.bilkentCampus} alt="Bilkent University campus" className="scene" />

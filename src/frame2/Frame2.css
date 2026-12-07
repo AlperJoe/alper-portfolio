@@ -711,6 +711,7 @@
 }
 
 .frame2-built-sheet {
+  scrollbar-color: rgba(43, 33, 26, 0.35) transparent;
   position: absolute;
   z-index: 1;
   left: var(--note-left);

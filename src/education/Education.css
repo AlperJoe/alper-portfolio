@@ -103,14 +103,20 @@
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
 }
 
-.edu .card-left .card-copy {
-  left: calc(72px * var(--k));
+/*
+  The two text columns sit close to the middle, one on each side of it,
+  both read from the left.
+*/
+.edu .card-copy {
   text-align: left;
 }
 
+.edu .card-left .card-copy {
+  right: calc(var(--copy-gap) * 0.5px * var(--k));
+}
+
 .edu .card-right .card-copy {
-  right: calc(72px * var(--k));
-  text-align: right;
+  left: calc(var(--copy-gap) * 0.5px * var(--k));
 }
 
 .edu .card a,
@@ -176,7 +182,7 @@
 .edu .course {
   display: grid;
   gap: calc(5px * var(--k));
-  justify-items: end;
+  justify-items: start;
   color: inherit;
   text-decoration: none;
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
@@ -205,11 +211,6 @@
 
 .edu .why-slot {
   margin-top: calc(30px * var(--k));
-}
-
-.edu .card-right .why-slot {
-  display: flex;
-  justify-content: flex-end;
 }
 
 /* School marks above the titles, in one light color. */
@@ -243,14 +244,13 @@
   filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.85));
 }
 
-/* On wide screens the center path carries when and where; this line is for phones. */
+/* When and where, in one small line under each title. */
 .edu .place {
-  display: none;
-  margin: 8px 0 0;
+  margin: calc(10px * var(--k)) 0 0;
   color: rgba(242, 238, 230, 0.66);
   font-family: var(--font-text), sans-serif;
   font-weight: 600;
-  font-size: 13px;
+  font-size: max(13px, calc(14px * var(--k)));
   line-height: 1.3;
   letter-spacing: 0.08em;
 }
@@ -280,92 +280,6 @@
   width: calc(16px * var(--k));
   height: 2px;
   background: #ed7624;
-}
-
-/*
-  The path between the cards: Breda on top, Ankara under it, and a line
-  that runs up from the older degree to the newer one, orange to blue
-  after the two schools.
-*/
-.edu-path {
-  position: absolute;
-  z-index: 3;
-  left: 50%;
-  top: calc(92px * var(--k));
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: calc(14px * var(--k));
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  text-align: center;
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
-  opacity: var(--card-o);
-  transform: translateX(-50%);
-  pointer-events: none;
-}
-
-.edu .path-stop {
-  display: grid;
-  justify-items: center;
-  gap: calc(6px * var(--k));
-}
-
-.edu .path-years {
-  display: inline-flex;
-  align-items: center;
-  gap: calc(8px * var(--k));
-  color: rgba(242, 238, 230, 0.72);
-  font-family: var(--font-text), sans-serif;
-  font-weight: 700;
-  font-size: max(var(--min-text), calc(13px * var(--k)));
-  line-height: 1;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-
-.edu .path-years::before {
-  content: "";
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-}
-
-.edu .path-buas .path-years::before {
-  background: #ed7624;
-  box-shadow: 0 0 10px 1px rgba(237, 118, 36, 0.55);
-}
-
-.edu .path-bilkent .path-years::before {
-  background: #8fa2ff;
-}
-
-.edu .path-city {
-  color: var(--ink);
-  font-family: var(--font-name), "Instrument Serif", serif;
-  font-style: italic;
-  font-weight: 400;
-  font-size: max(var(--min-text), calc(24px * var(--k)));
-  line-height: 1.15;
-  white-space: nowrap;
-}
-
-.edu .path-line {
-  position: relative;
-  width: 1px;
-  height: calc(140px * var(--k));
-  background: linear-gradient(to top, rgba(143, 162, 255, 0.75), rgba(237, 118, 36, 0.85));
-}
-
-.edu .path-line::before {
-  content: "";
-  position: absolute;
-  top: -1px;
-  left: -4px;
-  border: 4.5px solid transparent;
-  border-bottom-color: rgba(237, 118, 36, 0.95);
-  border-top-width: 0;
 }
 
 .edu .placeholder {
@@ -624,14 +538,6 @@
   left: auto;
   width: auto;
   padding: 6px 22px 56px;
-}
-
-.edu[data-stack="1"] .edu-path {
-  display: none;
-}
-
-.edu[data-stack="1"] .place {
-  display: block;
 }
 
 .edu[data-stack="1"] .crest {
