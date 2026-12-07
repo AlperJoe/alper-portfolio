@@ -17,9 +17,9 @@ const menuConfig = {
   /**
    * While Frame 1 is at the top of the screen, the portrait sits under the
    * middle of the menu, so the menu opens in two halves around the head.
-   * The gap follows the portrait's size: 230px on the 1440×900 stage.
+   * The gap follows the portrait's size: 200px on the 1440×900 stage.
    */
-  splitGap: "min(16vw, 25.5svh)",
+  splitGap: "min(13.9vw, 22.2svh)",
   /** Frame 1 counts as at the top while its bottom edge is lower than this, in pixels. */
   splitUntil: 120,
   /** The two halves: the first `splitAfter` items, then the rest. */

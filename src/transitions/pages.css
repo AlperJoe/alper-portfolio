@@ -83,7 +83,7 @@
     scroll-snap-stop: always;
   }
 
-  /* A mouse wheel with steps was used: no snapping, so each step scrolls. See wheelScroll.ts. */
+  /* Windows, or a mouse wheel with steps: no snapping, the wheel scrolls smoothly. See smoothScroll.ts. */
   html.wheel-scroll {
     scroll-snap-type: none;
   }

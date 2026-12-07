@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { smoothScroller } from "./smoothScroll";
 
 /** Set on the document while any overlay holds the scroll. */
 const SCROLL_LOCKED = "data-scroll-locked";
@@ -17,6 +18,7 @@ export function lockScroll() {
     saved = root.style.overflow;
     root.style.overflow = "hidden";
     root.setAttribute(SCROLL_LOCKED, "");
+    smoothScroller()?.stop();
   }
   holds += 1;
   let released = false;
@@ -27,6 +29,7 @@ export function lockScroll() {
     if (holds > 0) return;
     root.style.overflow = saved;
     root.removeAttribute(SCROLL_LOCKED);
+    smoothScroller()?.start();
   };
 }
 
