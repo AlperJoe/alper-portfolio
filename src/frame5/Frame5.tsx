@@ -4,7 +4,7 @@ import { FrameEffects } from "../frame1/effectsCanvas";
 import { useScrollLock } from "../transitions/scrollLock";
 import { travelTo } from "../transitions/pages";
 import { usePageOnScreen } from "../transitions/usePageOnScreen";
-import { frame5, type Film, type HobbyIcon, type WorkIcon } from "./config";
+import { frame5, type Film, type HobbyIcon } from "./config";
 import "./Frame5.css";
 
 const A = frame5.endingA;
@@ -174,116 +174,116 @@ function HobbyIcon({ id }: { id: HobbyIcon }) {
   );
 }
 
-function WorkIconMark({ id }: { id: WorkIcon }) {
-  if (id === "remote") {
-    return (
-      <Icon>
-        <path d="M3.5 11.4 12 4.6l8.5 6.8" />
-        <path d="M6 9.6V20h12V9.6" />
-        <path d="M10.2 20v-5.2h3.6V20" />
-      </Icon>
-    );
-  }
-  if (id === "hybrid") {
-    return (
-      <Icon>
-        <path d="M1.8 13.2 6.6 9.4l4.8 3.8" />
-        <path d="M3.4 12.1V20h6.4v-7.9" />
-        <path d="M13.6 20V5.2h8V20" />
-        <path d="M16.2 8.6h2.8M16.2 12h2.8M16.2 15.4h2.8" />
-        <path d="M1.2 20h21.6" />
-      </Icon>
-    );
-  }
+/** Green check mark beside each welcome option. */
+function CheckMark() {
   return (
-    <Icon>
-      <path d="M5.6 20.2V3.6h12.8v16.6" />
-      <path d="M8.8 7.2h2M13.2 7.2h2M8.8 10.8h2M13.2 10.8h2M8.8 14.4h2M13.2 14.4h2" />
-      <path d="M10.8 20.2v-2.8h2.4v2.8" />
-      <path d="M3.4 20.2h17.2" />
-    </Icon>
+    <svg className="frame5-pass-check" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+      <path d="M3.2 8.6 6.5 11.8 12.8 4.8" />
+    </svg>
+  );
+}
+
+/** Bars at the bottom of the stub, only for the look of a boarding pass. Fixed widths, so it never changes. */
+const BARCODE = [3, 1, 2, 1, 1, 3, 1, 2, 2, 1, 3, 1, 1, 2, 1, 3, 2, 1, 1, 2, 3, 1, 2, 1, 1, 3, 1, 1, 2, 2, 1, 3];
+
+function Barcode() {
+  let x = 0;
+  const bars: { x: number; w: number }[] = [];
+  BARCODE.forEach((w, index) => {
+    if (index % 2 === 0) bars.push({ x, w });
+    x += w;
+  });
+  return (
+    <svg className="frame5-pass-barcode" viewBox={`0 0 ${x} 20`} preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      {bars.map((bar) => (
+        <rect key={bar.x} x={bar.x} y={0} width={bar.w} height={20} />
+      ))}
+    </svg>
   );
 }
 
 /**
- * Working with me as one boarding pass: one row per question, the label on
- * the left and the answer on the right, then a perforation and a narrow
- * stub. The stamp sits across the perforation. Every welcome option has the
- * same look, so none of them reads as the preferred one.
+ * Working with me as one boarding pass. The band carries the title. The
+ * main part goes from the most important answer down: the focus, the work
+ * terms side by side with check marks, then the languages and the CV. The
+ * stub on the right holds the place: where I am based and the stamp.
  */
 function WorkPass({ cv }: { cv: string }) {
   return (
     <section className="frame5-pass" aria-labelledby="frame5-pass-title">
       <div className="frame5-pass-paper">
+        <h3 id="frame5-pass-title" className="frame5-pass-title">
+          {W.title}
+        </h3>
         <div className="frame5-pass-body">
-          <h3 id="frame5-pass-title" className="frame5-pass-title">
-            {W.title}
-          </h3>
-          <dl className="frame5-pass-rows">
-            <div className="frame5-pass-row">
-              <dt>{W.basedInLabel}</dt>
+          <dl className="frame5-pass-fields">
+            <div className="frame5-pass-field frame5-pass-field-focus">
+              <dt>{W.focusLabel}</dt>
               <dd>
-                <span className="frame5-pass-value">{W.basedIn}</span>
-              </dd>
-            </div>
-            <div className="frame5-pass-row">
-              <dt>{W.workLabel}</dt>
-              <dd>
-                <ul className="frame5-pass-options">
-                  {W.arrangements.map((item) => (
-                    <li key={item.id} className="frame5-pass-option">
-                      <WorkIconMark id={item.id} />
-                      {item.label}
-                    </li>
+                <span className="frame5-pass-focus">{W.focus}</span>
+                <span className="frame5-pass-sub">{W.alsoLabel}</span>
+                <ul className="frame5-pass-also">
+                  {W.also.map((item) => (
+                    <li key={item}>{item}</li>
                   ))}
                 </ul>
+                <span className="frame5-pass-note">{W.scope}</span>
               </dd>
             </div>
-            <div className="frame5-pass-row">
-              <dt>{W.openToLabel}</dt>
+            <div className="frame5-pass-field frame5-pass-field-half">
+              <dt>{W.workLabel}</dt>
               <dd>
-                <ul className="frame5-pass-options">
-                  {W.employment.map((item) => (
-                    <li key={item} className="frame5-pass-option">
+                <ul className="frame5-pass-checks">
+                  {W.arrangements.map((item) => (
+                    <li key={item}>
+                      <CheckMark />
                       {item}
                     </li>
                   ))}
                 </ul>
               </dd>
             </div>
-            <div className="frame5-pass-row">
-              <dt>{W.focusLabel}</dt>
+            <div className="frame5-pass-field frame5-pass-field-half">
+              <dt>{W.openToLabel}</dt>
               <dd>
-                <span className="frame5-pass-focus">{W.focus}</span>
-                <div className="frame5-pass-also">
-                  <span className="frame5-pass-also-label">{W.alsoLabel}</span>
-                  <ul>
-                    {W.also.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
-                </div>
-                <p className="frame5-pass-note">{W.scope}</p>
+                <ul className="frame5-pass-checks">
+                  {W.employment.map((item) => (
+                    <li key={item}>
+                      <CheckMark />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
               </dd>
             </div>
-            <div className="frame5-pass-row">
+            <div className="frame5-pass-field">
               <dt>{W.languagesLabel}</dt>
               <dd>
-                <span className="frame5-pass-value">{W.languages.join(" / ")}</span>
-                <p className="frame5-pass-note">
-                  {W.languagesNote}{" "}
-                  <a className="frame5-pass-cv" href={cv} target="_blank" rel="noopener noreferrer">
-                    {W.cvLabel}
-                    {"\u00a0"}
-                    <span aria-hidden="true">↗</span>
-                  </a>
-                </p>
+                <ul className="frame5-pass-langs">
+                  {W.languages.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+                <span className="frame5-pass-note">{W.languagesNote}</span>
               </dd>
             </div>
           </dl>
+          <a className="frame5-pass-cv" href={cv} target="_blank" rel="noopener noreferrer">
+            {W.cvLabel}
+            {"\u00a0"}
+            <span aria-hidden="true">↗</span>
+          </a>
         </div>
-        <div className="frame5-pass-stub" aria-hidden="true" />
-        <p className="frame5-pass-stamp">{W.stamp}</p>
+        <div className="frame5-pass-stub">
+          <dl className="frame5-pass-where">
+            <div className="frame5-pass-field">
+              <dt>{W.basedInLabel}</dt>
+              <dd className="frame5-pass-place">{W.basedIn}</dd>
+            </div>
+          </dl>
+          <p className="frame5-pass-stamp">{W.stamp}</p>
+          <Barcode />
+        </div>
       </div>
     </section>
   );
@@ -560,7 +560,7 @@ export function Frame5() {
     "--f5-pass-paper": W.paper,
     "--f5-pass-ink": W.ink,
     "--f5-pass-band": W.band,
-    "--f5-pass-band-h": W.bandHeight,
+    "--f5-pass-head": `${W.headHeight}px`,
     "--f5-pass-rule": W.rule,
     "--f5-pass-welcome": W.welcome,
     "--f5-pass-stamp": W.stampColor,
