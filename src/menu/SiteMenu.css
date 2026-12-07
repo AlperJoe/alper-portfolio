@@ -1,11 +1,24 @@
+/*
+  The menu, centered at the top. The page names are set in the site's
+  italic serif, with small gold dots between them and a thin gold line on
+  each side. The page on screen is gold, with the uneven gold stroke under
+  it. The top of every page is dark, so the menu needs no box behind it.
+  A soft shadow keeps it readable over the Pedro! page.
+*/
+/* Two halves of equal width around the gap, so the gap is always in the middle of the screen. */
 .site-menu {
   position: fixed;
-  top: 18px;
-  right: 22px;
+  top: 14px;
+  left: 50%;
   z-index: 40;
-  font-family: var(--font-text), sans-serif;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr) auto;
+  align-items: center;
+  width: max-content;
+  font-family: var(--font-name), "Instrument Serif", serif;
   opacity: 0;
   visibility: hidden;
+  transform: translateX(-50%);
   transition: opacity 260ms ease, visibility 0s linear 260ms;
 }
 
@@ -21,34 +34,128 @@ html[data-scroll-locked] .site-menu {
   transition: opacity 160ms ease, visibility 0s linear 160ms;
 }
 
+.site-menu-rule {
+  width: 44px;
+  margin-right: 12px;
+  height: 1px;
+  background: linear-gradient(to right, transparent, rgba(239, 199, 133, 0.55));
+}
+
+.site-menu-rule:last-child {
+  margin: 0 0 0 12px;
+  background: linear-gradient(to left, transparent, rgba(239, 199, 133, 0.55));
+}
+
 .site-menu-list {
   display: flex;
   align-items: center;
-  gap: 4px;
   margin: 0;
-  padding: 4px;
+  padding: 0;
   list-style: none;
-  border: 1px solid rgba(239, 199, 133, 0.16);
-  border-radius: 999px;
-  background: rgba(7, 7, 8, 0.58);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
+}
+
+.site-menu-first {
+  justify-content: flex-end;
+}
+
+.site-menu-second {
+  justify-content: flex-start;
+}
+
+/*
+  The space between the two halves. It holds the dot between Pedro! and
+  PressurePlate, and it opens around the portrait while Frame 1 is at the
+  top.
+*/
+.site-menu-gap {
+  position: relative;
+  width: 11px;
+  height: 3px;
+  transition: width 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.site-menu-gap::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(239, 199, 133, 0.6);
+  transform: translateX(-50%);
+  transition: opacity 200ms ease;
+}
+
+.site-menu.is-split .site-menu-gap {
+  width: var(--menu-split);
+}
+
+.site-menu.is-split .site-menu-gap::before {
+  opacity: 0;
+}
+
+/* A small gold dot between two names, except beside the gap, which has its own. */
+.site-menu-item + .site-menu-item::before {
+  content: "";
+  display: inline-block;
+  width: 3px;
+  height: 3px;
+  margin: 0 4px;
+  border-radius: 50%;
+  vertical-align: middle;
+  background: rgba(239, 199, 133, 0.6);
+}
+
+.site-menu-item {
+  display: flex;
+  align-items: center;
 }
 
 .site-menu-link {
   margin: 0;
-  padding: 7px 10px;
+  padding: 6px 10px 8px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 6px;
   background: transparent;
-  color: rgba(242, 238, 230, 0.72);
+  color: var(--menu-cream);
   font: inherit;
-  font-size: 13px;
-  font-weight: 500;
-  letter-spacing: 0.02em;
+  font-style: italic;
+  font-size: 18px;
+  font-weight: 400;
+  letter-spacing: 0.005em;
   line-height: 1;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.75);
   cursor: pointer;
   transition: color 160ms ease;
+}
+
+.site-menu-label {
+  position: relative;
+  display: inline-block;
+}
+
+.site-menu-stroke {
+  position: absolute;
+  left: -2px;
+  bottom: -6px;
+  width: calc(100% + 4px);
+  height: 6px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.site-menu-stroke path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.1px;
+  stroke-linecap: round;
+  stroke-dasharray: 120;
+  stroke-dashoffset: 120;
+  opacity: 0;
+  transition:
+    stroke-dashoffset 360ms ease,
+    opacity 160ms ease;
 }
 
 .site-menu-link:hover,
@@ -56,22 +163,42 @@ html[data-scroll-locked] .site-menu {
   color: #f2eee6;
 }
 
+.site-menu-link:hover .site-menu-stroke path {
+  stroke-dashoffset: 0;
+  opacity: 0.35;
+}
+
 .site-menu-link[aria-current="true"] {
   color: var(--menu-gold);
 }
 
-.site-menu-link:focus-visible {
-  outline: 2px solid var(--menu-gold);
-  outline-offset: 1px;
+.site-menu-link[aria-current="true"] .site-menu-stroke path {
+  stroke-dashoffset: 0;
+  opacity: 0.9;
 }
 
+.site-menu-link:focus-visible {
+  outline: 1.5px solid var(--menu-gold);
+  outline-offset: 2px;
+}
+
+/* Phones: only Contact, in the top right corner. */
 @media (max-width: 699.98px) {
   .site-menu {
-    top: 12px;
+    top: 10px;
     right: 12px;
+    left: auto;
+    display: flex;
+    transform: none;
   }
 
+  .site-menu-rule,
+  .site-menu-gap,
   .site-menu-item.is-wide {
+    display: none;
+  }
+
+  .site-menu-item + .site-menu-item::before {
     display: none;
   }
 }
@@ -79,7 +206,9 @@ html[data-scroll-locked] .site-menu {
 @media (prefers-reduced-motion: reduce) {
   .site-menu,
   .site-menu.is-shown,
-  html[data-scroll-locked] .site-menu {
+  html[data-scroll-locked] .site-menu,
+  .site-menu-gap,
+  .site-menu-stroke path {
     transition: none;
   }
 }

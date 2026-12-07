@@ -38,8 +38,8 @@ export const educationConfig = {
      * pixels. It shows the BUas spire under the text, and it sets the two
      * tree tops at the same height so they meet in the middle.
      */
-    shiftBuas: 125,
-    shiftBilkent: 125,
+    shiftBuas: 150,
+    shiftBilkent: 100,
     /** Width of each card's text column. Wide enough for each course name and its code on one line. */
     copyWidth: 560,
     /**
@@ -104,6 +104,7 @@ export const educationConfig = {
         title: "Pick one goal and how to check it",
         text: "I choose one goal that describes how a level should play. I decide which computer players test it, and which results indicate that the goal has been met, such as how much treasure they collect and whether they reach the exit.",
         result: "Which players test it, and which results count",
+        done: true,
       },
       {
         title: "Find a level that meets the goal",
@@ -135,8 +136,8 @@ export const educationConfig = {
     areas: ["Game AI", "Procedural generation", "Automated playtesting"],
     invite: "Explore my research",
     /**
-     * Small progress mark beside the areas, counted from the steps marked
-     * done in the research plan.
+     * Small progress mark right under Explore my research, counted from the
+     * steps marked done in the research plan. It opens the plan too.
      */
     progressLabel: "Research plan",
     progressText: (done: number, total: number) => `${done} of ${total} steps done`,

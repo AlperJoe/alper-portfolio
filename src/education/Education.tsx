@@ -37,17 +37,22 @@ function Areas() {
   );
 }
 
-/** How far the research plan is: one short bar per step, the done ones in BUas orange. */
-function Progress() {
+/**
+ * How far the research plan is, right under Explore my research: one short
+ * bar per step, the done ones in BUas orange. It opens the plan as well.
+ */
+function Progress({ onOpen }: { onOpen: (button: HTMLButtonElement) => void }) {
   const steps = educationConfig.researchPlan.steps;
   const done = steps.filter((step) => step.done).length;
   const buas = educationConfig.buas;
   const text = buas.progressText(done, steps.length);
   return (
-    <div className="progress" role="img" aria-label={`${buas.progressLabel}: ${text}`}>
-      <span className="progress-label" aria-hidden="true">
-        {buas.progressLabel}
-      </span>
+    <button
+      type="button"
+      className="progress"
+      aria-label={`${buas.progressLabel}: ${text}. ${buas.invite}`}
+      onClick={(event) => onOpen(event.currentTarget)}
+    >
       <span className="progress-bar" aria-hidden="true">
         {steps.map((step) => (
           <span key={step.title} className={step.done ? "progress-step is-done" : "progress-step"} />
@@ -56,7 +61,7 @@ function Progress() {
       <span className="progress-text" aria-hidden="true">
         {text}
       </span>
-    </div>
+    </button>
   );
 }
 
@@ -300,7 +305,7 @@ export function Education() {
             </div>
             <div className="body-row">
               <Areas />
-              <Progress />
+              <Progress onOpen={openResearch} />
             </div>
           </div>
           <a
