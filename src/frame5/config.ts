@@ -2,8 +2,6 @@ const asset = (name: string) => `${import.meta.env.BASE_URL}assets/frame5/${name
 
 export type HobbyIcon = "piano" | "ticket" | "ball" | "mat" | "piece" | "pan";
 
-export type WorkIcon = "remote" | "hybrid" | "onsite";
-
 export type Film = {
   id: string;
   title: string;
@@ -25,45 +23,44 @@ export type Film = {
  */
 export const frame5 = {
   /**
-   * Working with me: one boarding pass across the frame. It answers the
-   * practical questions at a glance, on the same cream paper as the hobby
-   * tickets, with the stub torn on the right and a stamp on it.
+   * Working with me: one boarding pass, the main object on the work side.
+   * The title sits in a wide band along the top. The main part reads from
+   * the most important answer down: the focus in large type, then the work
+   * terms side by side, then the languages and the CV. Everything about
+   * place sits on the torn stub: where I am based and the stamp.
    */
   work: {
     title: "Working with me",
-    basedInLabel: "Based in",
-    basedIn: "Breda, Netherlands",
-    workLabel: "Work",
-    arrangements: [
-      { id: "remote", label: "Remote" },
-      { id: "hybrid", label: "Hybrid" },
-      { id: "onsite", label: "On-site" },
-    ] satisfies { id: WorkIcon; label: string }[],
-    openToLabel: "Open to",
-    employment: ["Internship", "Part-time", "Full-time"],
     focusLabel: "Focus",
     focus: "Tools programming",
     alsoLabel: "Also interested in",
     also: ["AI programming", "Algorithm engineering", "Test automation", "Simulation software"],
     scope: "Open to roles in these areas, in games and beyond.",
+    workLabel: "Work",
+    /** Every option gets the same check mark, so none of them reads as the preferred one. */
+    arrangements: ["Remote", "Hybrid", "On-site"],
+    openToLabel: "Open to",
+    employment: ["Internship", "Part-time", "Full-time"],
     languagesLabel: "Languages",
     languages: ["C++", "C#", "Python"],
     languagesNote: "Open to other languages and technology stacks.",
     cvLabel: "Full technical profile in my CV",
+    basedInLabel: "Based in",
+    basedIn: "Breda, Netherlands",
     stamp: "Open to commuting and relocation",
     paper: "#F3EADB",
     ink: "#2B211A",
-    /** The band along the top, like the band on each ticket. */
+    /** The band along the top that carries the title. */
     band: "#E3A23B",
-    bandHeight: "6.5px",
+    headHeight: 34,
     /** Thin lines between the fields. */
     rule: "rgba(43, 33, 26, 0.16)",
-    /** Muted green on the options, one look for every option that is welcome. */
+    /** Muted green check marks, one look for every option that is welcome. */
     welcome: "#4F7A55",
     stampColor: "#B23A26",
-    stampTilt: -8,
-    /** Width of the stub, in pixels. The stamp sits across the perforation. */
-    stub: 72,
+    stampTilt: -7,
+    /** Width of the stub, in pixels. On phones the stub moves to the bottom. */
+    stub: 158,
     shadow: "drop-shadow(0 12px 18px rgba(0, 0, 0, 0.45)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35))",
   },
 
@@ -107,7 +104,7 @@ export const frame5 = {
     /** Space on each side of the line between the two sides. */
     gap: 64,
     /** Space between the blocks on one side. */
-    rowGap: 26,
+    rowGap: 22,
     /** Side margin once the screen is too narrow for 1296px. */
     minSide: 24,
   },
@@ -155,17 +152,20 @@ export const frame5 = {
     /** Space between the headline and the contact row, in pixels. */
     lineGap: "34px",
     photo: asset("contact-photo.webp"),
-    /** Outer print, including the border. */
-    photoWidth: 130,
-    photoHeight: 162,
-    photoBorder: 6,
+    /**
+     * Outer print, including the border. Small, about the height of the
+     * three contact lines, so the pass under it gets the room.
+     */
+    photoWidth: 86,
+    photoHeight: 106,
+    photoBorder: 4,
     photoBorderColor: "#F4EFE6",
-    photoShadow: "0 14px 30px rgba(0, 0, 0, 0.5), 0 3px 8px rgba(0, 0, 0, 0.35)",
+    photoShadow: "0 10px 22px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.35)",
     /** Gap between the photo and the contact lines, in pixels. */
-    photoGap: 30,
+    photoGap: 24,
     contactSize: "18px",
     /** Space between the email, the phone and the icon row. */
-    contactGap: "16px",
+    contactGap: "10px",
     /** Space between an icon and the text beside it. */
     itemGap: "12px",
     iconSize: "18px",
