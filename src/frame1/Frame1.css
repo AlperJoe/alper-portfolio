@@ -36,6 +36,7 @@
   --shot-o: 0;
   --shot-y: 0;
   --shot-clip: 100%;
+  --glow-o: 0;
   --portrait-size: 520px;
   --portrait-top: 0px;
   position: relative;
@@ -317,7 +318,9 @@
 
 /*
   Current Work. "Now building" in Vanguard's own colors and stencil: the
-  copy on the left and the tool's window on the right, under the quote.
+  copy on the left and the tool's window on the right, across the full
+  width under the quote. A soft red light from Vanguard's own red rises
+  behind both, strongest behind the window, like the glow of its screen.
   data-work="background" moves the tool behind the name instead.
 */
 .work {
@@ -334,6 +337,48 @@
   margin: 0;
   transform: translateX(-50%);
   text-align: left;
+}
+
+/*
+  The red light: a wide glow on the floor, a strong one behind the window
+  and a weaker one behind the name, with Vanguard's red halftone dots in
+  the brightest part.
+*/
+.work::before,
+.work::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: calc(-170px * var(--k)) calc(-260px * var(--k)) calc(-120px * var(--k));
+  opacity: var(--glow-o);
+  pointer-events: none;
+}
+
+.work::before {
+  background:
+    radial-gradient(ellipse 40% 54% at 68% 60%, rgba(200, 53, 43, 0.56), rgba(200, 53, 43, 0.2) 46%, transparent 74%),
+    radial-gradient(ellipse 30% 44% at 22% 60%, rgba(200, 53, 43, 0.26), transparent 72%),
+    radial-gradient(ellipse 80% 36% at 50% 106%, rgba(200, 53, 43, 0.4), transparent 80%),
+    radial-gradient(ellipse 18% 22% at 20% 40%, rgba(217, 164, 65, 0.08), transparent 75%);
+}
+
+/* Vanguard's halftone dots, in the light between the copy and the window and under the window. */
+.work::after {
+  background-image: radial-gradient(rgba(214, 70, 58, 0.62) 1px, transparent 1.6px);
+  background-size: calc(9px * var(--k)) calc(9px * var(--k));
+  -webkit-mask-image:
+    radial-gradient(ellipse 12% 30% at 44% 62%, rgba(0, 0, 0, 0.7), transparent 80%),
+    radial-gradient(ellipse 40% 20% at 66% 98%, rgba(0, 0, 0, 0.6), transparent 80%),
+    radial-gradient(ellipse 12% 34% at 95% 58%, rgba(0, 0, 0, 0.6), transparent 80%);
+  mask-image:
+    radial-gradient(ellipse 12% 30% at 44% 62%, rgba(0, 0, 0, 0.7), transparent 80%),
+    radial-gradient(ellipse 40% 20% at 66% 98%, rgba(0, 0, 0, 0.6), transparent 80%),
+    radial-gradient(ellipse 12% 34% at 95% 58%, rgba(0, 0, 0, 0.6), transparent 80%);
+}
+
+.frame[data-work="background"] .work::before,
+.frame[data-work="background"] .work::after {
+  display: none;
 }
 
 .work-copy {
@@ -360,9 +405,10 @@
   color: var(--vg-bone);
   font-family: "Vanguard Stencil", var(--font-bilkent), sans-serif;
   font-weight: 900;
-  font-size: max(var(--min-text), calc(64px * var(--k)));
-  line-height: 0.9;
+  font-size: max(var(--min-text), calc(84px * var(--k)));
+  line-height: 0.88;
   letter-spacing: 0.01em;
+  text-shadow: 0 0 calc(40px * var(--k)) rgba(200, 53, 43, 0.28);
 }
 
 .work-title-b {
@@ -374,7 +420,7 @@
   color: var(--vg-brass);
   font-family: "Vanguard Stencil", var(--font-bilkent), sans-serif;
   font-weight: 900;
-  font-size: max(var(--min-text), calc(15px * var(--k)));
+  font-size: max(var(--min-text), calc(16px * var(--k)));
   line-height: 1.2;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -419,8 +465,8 @@
 
 .work-face img {
   display: block;
-  width: calc(46px * var(--k));
-  height: calc(55px * var(--k));
+  width: calc(58px * var(--k));
+  height: calc(70px * var(--k));
   object-fit: cover;
   border: 1px solid rgba(237, 227, 207, 0.22);
   border-radius: calc(3px * var(--k));
@@ -430,7 +476,7 @@
   color: var(--vg-bone);
   font-family: "Vanguard Stencil", var(--font-bilkent), sans-serif;
   font-weight: 900;
-  font-size: max(11px, calc(11px * var(--k)));
+  font-size: max(11px, calc(12px * var(--k)));
   line-height: 1;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -507,7 +553,10 @@
   border: 1px solid rgba(237, 227, 207, 0.16);
   border-radius: calc(10px * var(--k));
   background: var(--vg-ink);
-  box-shadow: 0 calc(18px * var(--k)) calc(44px * var(--k)) rgba(0, 0, 0, 0.62);
+  box-shadow:
+    0 calc(24px * var(--k)) calc(60px * var(--k)) rgba(0, 0, 0, 0.66),
+    0 0 0 1px rgba(200, 53, 43, 0.3),
+    0 0 calc(110px * var(--k)) rgba(200, 53, 43, 0.32);
   opacity: var(--shot-o);
   transform: translateY(calc(var(--shot-y) * 1px));
   clip-path: inset(0 0 var(--shot-clip) 0 round calc(10px * var(--k)));
@@ -594,6 +643,8 @@
   height: auto;
   min-height: 100svh;
   overflow: visible;
+  /* The red light reaches past the sides; clip it there without a sideways scroll. */
+  overflow-x: clip;
 }
 
 .frame[data-stack="1"] .frame-world {

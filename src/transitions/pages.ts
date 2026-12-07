@@ -1,5 +1,6 @@
 import { frameOrder, type FrameId } from "../frameOrder";
 import { interludes, type FramePair, type Interlude } from "./interludes";
+import { smoothTravel } from "./smoothScroll";
 
 /**
  * Below this screen width, in pixels, pages do not snap. They sit one under
@@ -39,5 +40,6 @@ export function openingProgress(page: HTMLElement) {
 /** Scrolls smoothly to `top`, or jumps there when the visitor prefers reduced motion. */
 export function travelTo(top: number) {
   const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (smoothTravel(top, !smooth)) return;
   window.scrollTo({ top, behavior: smooth ? "smooth" : "auto" });
 }

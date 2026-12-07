@@ -28,7 +28,7 @@ export const frame1Config = {
     stackBelow: 1000,
     /** Portrait width on the cover, and once it has moved up for the Current Work stop. */
     portraitFrom: 520,
-    portraitTo: 290,
+    portraitTo: 250,
     portraitTopFrom: 0,
     portraitTopTo: -24,
     /** Phones keep Now Building under the opening, so the portrait shrinks less there. */
@@ -36,9 +36,9 @@ export const frame1Config = {
     /** On phones, the gap kept between the quote and Now Building once the opening is done, in pixels. */
     stackGap: 44,
     /** Top of the name, role and quote at the Current Work stop. */
-    identityTop: 272,
+    identityTop: 236,
     /** Top of the Now Building block, under the quote. */
-    workTop: 494,
+    workTop: 466,
   },
   portraitLayout: {
     naturalWidth: 1254,
@@ -126,10 +126,13 @@ export const frame1Config = {
       blood: "#C8352B",
       brass: "#D9A441",
     },
-    /** Layout at the 1440×900 stage, in pixels. */
-    copyWidth: 440,
-    windowWidth: 576,
-    gap: 56,
+    /**
+     * Layout at the 1440×900 stage, in pixels. The copy and the window span
+     * the full 1296px under the quote, 72px from each side.
+     */
+    copyWidth: 510,
+    windowWidth: 650,
+    gap: 136,
     /** The background look: the column under the name is this wide. */
     centerWidth: 640,
     /** How bright the tool stays behind the name in the background look. */

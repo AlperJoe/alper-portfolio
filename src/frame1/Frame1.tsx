@@ -129,6 +129,9 @@ function paint(frame: HTMLElement, p: number, scale: number, stack: boolean, red
   frame.style.setProperty("--work-o", work.toFixed(4));
   frame.style.setProperty("--work-y", (14 * (1 - work)).toFixed(2));
   const shot = stack ? 1 : seg(progress, 0.62, 0.94);
+  // The red light behind Vanguard comes up with the window.
+  const glow = stack ? 1 : seg(progress, 0.56, 0.96);
+  frame.style.setProperty("--glow-o", glow.toFixed(4));
   frame.style.setProperty("--shot-o", shot.toFixed(4));
   frame.style.setProperty("--shot-y", (26 * scale * (1 - shot)).toFixed(2));
   frame.style.setProperty("--shot-clip", `${((1 - shot) * 100).toFixed(2)}%`);
