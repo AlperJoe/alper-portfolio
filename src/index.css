@@ -14,6 +14,16 @@ html::-webkit-scrollbar {
   display: none;
 }
 
+/*
+  Panels that scroll inside, such as the film notes: a thin bar in the
+  site's colors. Without this, Windows shows its wide gray system bar.
+  Panels on cream paper set a dark bar for themselves.
+*/
+:where(body *) {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(242, 238, 230, 0.32) transparent;
+}
+
 body {
   font-family: var(--font-text), sans-serif;
 }

@@ -33,6 +33,8 @@ export const educationConfig = {
     bilkentDrop: 168,
     /** Width of each card's text column. */
     copyWidth: 440,
+    /** Space between the two text columns, which sit close to the middle. */
+    copyGap: 128,
     /**
      * School marks above the titles, in pixels. The BUas mark is a light
      * two-line wordmark and the Bilkent mark a seal with bold type, so the
@@ -113,7 +115,7 @@ export const educationConfig = {
     ] as ReadonlyArray<{ title: string; text: string; result: string; done?: boolean }>,
     footer: "Alper Bozkurt, Master Game Technology, Breda University of Applied Sciences",
   },
-  /** The line between the two cards: when and where each degree is. */
+  /** The small line under each title: when and where each degree is. */
   place: {
     buas: { years: "2026 – now", city: "Breda, Netherlands" },
     bilkent: { years: "2018 – 2025", city: "Ankara, Turkey" },
